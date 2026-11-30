@@ -455,6 +455,7 @@ function AdminDashboard({
 }) {
   const [activeFilter, setActiveFilter] = useState(null);
   const [expanded, setExpanded] = useState(null);
+  const [valuationCategory, setValuationCategory] = useState("");
 
   function itemsToOrderCount(pr) {
     const prPos = posByPrId[String(pr._id)] || [];
@@ -479,7 +480,23 @@ function AdminDashboard({
     value: v,
   }));
 
-  const materials = materialRows(summary);
+  const materials = useMemo(() => {
+    const catByName = new Map(
+      (master || []).map((m) => [
+        String(m.name || "")
+          .trim()
+          .toLowerCase(),
+        String(m.category || "").trim() || "Uncategorized",
+      ]),
+    );
+    return materialRows(summary).map((row) => ({
+      ...row,
+      category:
+        catByName.get(String(row.name || "").trim().toLowerCase()) ||
+        "Uncategorized",
+    }));
+  }, [summary, master]);
+
   const topInward = topBarRows(materials, "inQty", "qty");
   const topOutward = topBarRows(materials, "outQty", "qty");
 
@@ -494,7 +511,46 @@ function AdminDashboard({
   // Unit price is the average of inward lines that actually have a price.
   // Unpriced quantity is left out so it does not pull the bar down to zero.
   const topUnitPrice = topBarRows(materials, "avgPrice", "price");
-  const topValuation = topBarRows(materials, "stockValue", "value");
+
+  const valuationCategories = useMemo(() => {
+    const set = new Set();
+    for (const m of materials) {
+      if (m.stockValue > 0) set.add(m.category || "Uncategorized");
+    }
+    return [...set].sort((a, b) =>
+      a.localeCompare(b, undefined, { sensitivity: "base" }),
+    );
+  }, [materials]);
+
+  // All categories → top categories by stock value.
+  // One category selected → top items inside that category.
+  const topValuation = useMemo(() => {
+    if (!valuationCategory) {
+      const byCat = new Map();
+      for (const m of materials) {
+        if (!(m.stockValue > 0)) continue;
+        const cat = m.category || "Uncategorized";
+        byCat.set(cat, (byCat.get(cat) || 0) + m.stockValue);
+      }
+      return [...byCat.entries()]
+        .map(([name, stockValue]) => ({ name, stockValue }))
+        .sort((a, b) => b.stockValue - a.stockValue)
+        .slice(0, 10)
+        .map((row) => ({
+          name:
+            row.name.length > 14 ? `${row.name.slice(0, 14)}…` : row.name,
+          fullName: row.name,
+          value: Math.round(row.stockValue * 100) / 100,
+        }));
+    }
+    return topBarRows(
+      materials.filter(
+        (m) => (m.category || "Uncategorized") === valuationCategory,
+      ),
+      "stockValue",
+      "value",
+    );
+  }, [materials, valuationCategory]);
 
   const pendingPriceItems = pendingPrices;
   const pendingPriceCount = summary?.totals?.pendingPriceCount || pendingPrices.length;
@@ -663,18 +719,62 @@ function AdminDashboard({
           )}
         </div>
         <div className="card" style={{ marginBottom: 0 }}>
-          <SectionHeader title="Top 10 Items by Stock Valuation (₹)" />
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              flexWrap: "wrap",
+              marginBottom: 4,
+            }}
+          >
+            <div style={{ flex: 1, minWidth: 160 }}>
+              <SectionHeader
+                title={
+                  valuationCategory
+                    ? `Top 10 Items — ${valuationCategory} (₹)`
+                    : "Top 10 Categories by Stock Valuation (₹)"
+                }
+              />
+            </div>
+            <select
+              value={valuationCategory}
+              onChange={(e) => setValuationCategory(e.target.value)}
+              style={{
+                fontSize: 12,
+                padding: "6px 10px",
+                borderRadius: 6,
+                border: "1.5px solid var(--line)",
+                background: "#fff",
+                color: "var(--ink)",
+                maxWidth: 200,
+                marginBottom: 10,
+              }}
+              title="Filter stock valuation by category"
+            >
+              <option value="">All categories</option>
+              {valuationCategories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
           {topValuation.length ? (
             <TopItemsBar
               data={topValuation}
               xKey="name"
               yKey="value"
               color="#1f5c52"
-              label="Stock Valuation"
+              label={valuationCategory ? "Stock Valuation" : "Category Value"}
               valuePrefix="₹"
             />
           ) : (
-            <div className="empty">No stock valuation to show yet.</div>
+            <div className="empty">
+              {valuationCategory
+                ? "No stock valuation in this category."
+                : "No stock valuation to show yet."}
+            </div>
           )}
         </div>
       </div>
