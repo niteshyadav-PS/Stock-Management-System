@@ -14,6 +14,8 @@ export default defineConfig(({ mode }) => {
       react(),
       VitePWA({
         registerType: 'autoUpdate',
+        // .json gets a reliable MIME type on Hostinger/Apache (unlike .webmanifest → text/plain)
+        manifestFilename: 'manifest.webmanifest',
         includeAssets: [
           'icons/icon-192.png',
           'icons/icon-512.png',
@@ -30,19 +32,22 @@ export default defineConfig(({ mode }) => {
           orientation: 'any',
           start_url: '/',
           scope: '/',
+          id: '/',
           icons: [
             {
-              src: 'icons/icon-192.png',
+              src: '/icons/icon-192.png',
               sizes: '192x192',
               type: 'image/png',
+              purpose: 'any',
             },
             {
-              src: 'icons/icon-512.png',
+              src: '/icons/icon-512.png',
               sizes: '512x512',
               type: 'image/png',
+              purpose: 'any',
             },
             {
-              src: 'icons/icon-512-maskable.png',
+              src: '/icons/icon-512-maskable.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -50,12 +55,30 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          // Precache the app shell; leave API traffic uncached (cross-origin Render backend)
-          navigateFallback: '/index.html',
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+          // Precache the app shell; leave API traffic uncached (cross-origin backend)
+          navigateFallback: 'index.html',
+          navigateFallbackDenylist: [/^\/api\//],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webmanifest}'],
+          // Explicit fetch handlers — Chrome installability requires a SW fetch listener
           runtimeCaching: [
             {
-              // Google Fonts stylesheets
+              urlPattern: ({ request }) => request.mode === 'navigate',
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'pages',
+                expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 },
+              },
+            },
+            {
+              urlPattern: ({ request }) =>
+                ['style', 'script', 'worker', 'image', 'font'].includes(request.destination),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'assets',
+                expiration: { maxEntries: 60, maxAgeSeconds: 60 * 60 * 24 * 30 },
+              },
+            },
+            {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
               handler: 'CacheFirst',
               options: {
@@ -64,7 +87,6 @@ export default defineConfig(({ mode }) => {
               },
             },
             {
-              // Google Fonts webfonts
               urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
               handler: 'CacheFirst',
               options: {

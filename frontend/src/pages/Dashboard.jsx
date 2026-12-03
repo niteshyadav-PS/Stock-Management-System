@@ -1880,11 +1880,20 @@ export default function Dashboard() {
       setPendingPrices(listMeta(pending).items);
       setErr("");
     } catch (e) {
+      // Handle token expiration - redirect to login
+      if (e.message?.includes("Invalid or expired token") || 
+          e.message?.includes("No token provided") ||
+          e.message?.includes("Session expired")) {
+        sessionStorage.removeItem("sy_token");
+        sessionStorage.removeItem("sy_user");
+        navigate("/login");
+        return;
+      }
       setErr(e.message);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [navigate]);
   useEffect(() => {
     load();
   }, [load]);
