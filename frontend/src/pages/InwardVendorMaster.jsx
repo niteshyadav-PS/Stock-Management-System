@@ -268,7 +268,7 @@ export default function InwardVendorMaster() {
         </div>
 
         <div className="tablewrap vm-tablewrap">
-          <table className="vm-table">
+          <table className="vm-table vm-table--compact">
             <thead>
               <tr>
                 <th>Name</th>
@@ -279,7 +279,7 @@ export default function InwardVendorMaster() {
             </thead>
             <tbody>
               {pageItems.length === 0 && (
-                <tr>
+                <tr className="vm-empty-row">
                   <td colSpan={4} className="vm-empty">
                     No vendors found.
                   </td>
@@ -296,8 +296,10 @@ export default function InwardVendorMaster() {
                     .join(" ") || undefined}
                 >
                   <td className="vm-name">{v.name}</td>
-                  <td className="vm-address">{v.address || "—"}</td>
-                  <td className="nowrap">
+                  <td className="vm-address vm-cell-meta" data-label="Address">
+                    {v.address || "—"}
+                  </td>
+                  <td className="nowrap vm-cell-status">
                     <button
                       type="button"
                       className={
@@ -331,16 +333,18 @@ export default function InwardVendorMaster() {
                           type="button"
                           className="btn btn-sm btn-in"
                           onClick={() => handleReactivate(v)}
+                          title="Activate"
                         >
-                          Activate
+                          On
                         </button>
                       ) : (
                         <button
                           type="button"
                           className="btn btn-sm btn-ghost"
                           onClick={() => handleDeactivate(v)}
+                          title="Deactivate"
                         >
-                          Deactivate
+                          Off
                         </button>
                       )}
                       <button
@@ -348,6 +352,7 @@ export default function InwardVendorMaster() {
                         className="btn-del btn-sm"
                         onClick={() => handleHardDelete(v)}
                         title="Delete vendor"
+                        aria-label="Delete vendor"
                       >
                         🗑
                       </button>

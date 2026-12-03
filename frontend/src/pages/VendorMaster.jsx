@@ -354,7 +354,7 @@ export default function VendorMaster() {
             </thead>
             <tbody>
               {pageItems.length === 0 && (
-                <tr>
+                <tr className="vm-empty-row">
                   <td colSpan={6} className="vm-empty">
                     No vendors found.
                   </td>
@@ -371,16 +371,20 @@ export default function VendorMaster() {
                     .join(" ") || undefined}
                 >
                   <td className="vm-name">{v.name}</td>
-                  <td className="nowrap">{jobTypeLabel(v.jobType)}</td>
-                  <td className="nowrap">
+                  <td className="nowrap vm-cell-meta" data-label="Type">
+                    {jobTypeLabel(v.jobType)}
+                  </td>
+                  <td className="nowrap vm-cell-meta" data-label="Category">
                     {v.jobType === "powder_coating"
                       ? VENDOR_MATERIAL_CATEGORIES.find(
                           (c) => c.id === v.materialCategory,
                         )?.label || "—"
                       : "—"}
                   </td>
-                  <td className="vm-address">{v.address || "—"}</td>
-                  <td className="nowrap">
+                  <td className="vm-address vm-cell-meta" data-label="Address">
+                    {v.address || "—"}
+                  </td>
+                  <td className="nowrap vm-cell-status">
                     <button
                       type="button"
                       className={
@@ -414,16 +418,18 @@ export default function VendorMaster() {
                           type="button"
                           className="btn btn-sm btn-in"
                           onClick={() => handleReactivate(v)}
+                          title="Activate"
                         >
-                          Activate
+                          On
                         </button>
                       ) : (
                         <button
                           type="button"
                           className="btn btn-sm btn-ghost"
                           onClick={() => handleDeactivate(v)}
+                          title="Deactivate"
                         >
-                          Deactivate
+                          Off
                         </button>
                       )}
                       <button
@@ -431,6 +437,7 @@ export default function VendorMaster() {
                         className="btn-del btn-sm"
                         onClick={() => handleHardDelete(v)}
                         title="Delete vendor"
+                        aria-label="Delete vendor"
                       >
                         🗑
                       </button>

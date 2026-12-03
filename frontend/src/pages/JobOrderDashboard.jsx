@@ -1025,6 +1025,12 @@ export default function JobOrderDashboard() {
           box-shadow: 0 0 0 1px rgba(31, 92, 82, 0.18);
         }
         .jod-card.is-active::before { width: 4px; background: var(--teal); }
+        .jod-head-actions {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+          align-items: center;
+        }
         .jod-card .label {
           font-size: 11px;
           font-weight: 700;
@@ -1034,7 +1040,8 @@ export default function JobOrderDashboard() {
           line-height: 1.4;
           white-space: normal;
           overflow: visible;
-          word-break: break-word;
+          overflow-wrap: break-word;
+          word-break: normal;
         }
         .jod-card .value {
           font-size: 26px;
@@ -1252,8 +1259,8 @@ export default function JobOrderDashboard() {
           white-space: normal;
           overflow: visible;
           text-overflow: unset;
-          overflow-wrap: anywhere;
-          word-break: break-word;
+          overflow-wrap: break-word;
+          word-break: normal;
           min-width: 0;
           max-width: none;
           line-height: 1.35;
@@ -1267,8 +1274,11 @@ export default function JobOrderDashboard() {
           white-space: normal;
           overflow: visible;
           text-overflow: unset;
-          overflow-wrap: anywhere;
-          word-break: break-word;
+          overflow-wrap: break-word;
+          word-break: normal;
+        }
+        .jod-m-label::before {
+          display: none;
         }
         .jod-item {
           font-weight: 600;
@@ -1289,16 +1299,16 @@ export default function JobOrderDashboard() {
           font-size: 10px;
           font-weight: 700;
           letter-spacing: 0.01em;
-          padding: 3px 6px;
-          border-radius: 6px;
+          padding: 3px 8px;
+          border-radius: 999px;
           border: 1px solid transparent;
           background: #f0eee8;
           color: #5c5648;
-          white-space: normal;
+          white-space: nowrap;
           line-height: 1.3;
           text-align: left;
-          overflow-wrap: anywhere;
-          word-break: break-word;
+          overflow-wrap: break-word;
+          word-break: normal;
         }
         .jod-pill.warn {
           background: #fff4ec;
@@ -1332,8 +1342,8 @@ export default function JobOrderDashboard() {
           white-space: normal;
           overflow: visible;
           text-overflow: unset;
-          overflow-wrap: anywhere;
-          word-break: break-word;
+          overflow-wrap: break-word;
+          word-break: normal;
           min-width: 0;
           max-width: none;
           line-height: 1.35;
@@ -1468,9 +1478,148 @@ export default function JobOrderDashboard() {
             padding: 12px;
           }
           .jod-field.grow { grid-column: auto; }
-          .jod-grid { grid-template-columns: 1fr; }
-          .jod-stats { grid-template-columns: 1fr; }
-          .jod-card { min-height: 0; }
+          .jod-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+          }
+          .jod-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .jod-card {
+            min-height: 0;
+            padding: 12px 12px 12px 14px;
+          }
+          .jod-card .value { font-size: 22px; }
+          .jod-head-actions { width: 100%; }
+          .jod-panel-head { padding: 12px; }
+          .jod-tablewrap {
+            overflow: visible;
+            border-top: none;
+            padding: 10px;
+            background: #f7f4ec;
+          }
+          .jod-table {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            table-layout: auto;
+          }
+          .jod-table colgroup,
+          .jod-table thead {
+            display: none;
+          }
+          .jod-table tbody {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+          }
+          .jod-table tbody tr.jod-challan-row,
+          .jod-table tbody tr.jod-line-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 10px;
+            align-items: start;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: #fff;
+            box-shadow: 0 1px 2px rgba(28, 26, 22, 0.04);
+          }
+          .jod-table tbody tr.jod-challan-row.is-open {
+            border-color: #c9c1ad;
+            background: #fffef9;
+          }
+          .jod-table tbody tr.jod-challan-row td,
+          .jod-table tbody tr.jod-line-row td {
+            display: block;
+            width: auto !important;
+            min-width: 0 !important;
+            max-width: none !important;
+            padding: 0 !important;
+            border: none !important;
+            background: transparent !important;
+            overflow: visible;
+          }
+          .jod-table tbody tr.jod-challan-row td.jod-challan {
+            grid-column: 1;
+            grid-row: 1;
+          }
+          .jod-table tbody tr.jod-challan-row td.jod-status {
+            grid-column: 2;
+            grid-row: 1;
+            justify-self: end;
+          }
+          .jod-table tbody tr.jod-challan-row td.jod-m-from,
+          .jod-table tbody tr.jod-challan-row td.jod-m-to,
+          .jod-table tbody tr.jod-challan-row td.jod-m-dc,
+          .jod-table tbody tr.jod-challan-row td.jod-m-exp,
+          .jod-table tbody tr.jod-challan-row td.num {
+            grid-column: span 1;
+          }
+          .jod-table tbody tr.jod-challan-row td.jod-act,
+          .jod-table tbody tr.jod-line-row td.jod-act {
+            grid-column: 1 / -1;
+            padding-top: 8px !important;
+            margin-top: 2px;
+            border-top: 1px solid var(--line) !important;
+          }
+          .jod-table tbody tr.jod-line-row {
+            margin-left: 8px;
+            width: calc(100% - 8px);
+            background: #fbfaf6;
+            border-style: dashed;
+          }
+          .jod-table tbody tr.jod-line-row td.jod-line-item {
+            grid-column: 1 / -1;
+            padding-left: 0 !important;
+          }
+          .jod-table tbody tr.jod-line-row td.jod-status {
+            grid-column: 1 / -1;
+          }
+          .jod-line-indent { display: none; }
+          .jod-line-meta { margin-left: 0; }
+          .jod-hide-laptop { display: none !important; }
+          .jod-m-label::before {
+            content: attr(data-label);
+            display: block;
+            margin-bottom: 2px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: #8a8270;
+          }
+          .jod-act-btns {
+            grid-template-columns: 1fr;
+            gap: 6px;
+          }
+          .jod-act-btn { min-height: 32px; }
+          .jod-act-slot { display: none; }
+          .jod-pill {
+            white-space: normal;
+            border-radius: 8px;
+            overflow-wrap: break-word;
+            word-break: normal;
+          }
+          .jod-expand-label {
+            flex-wrap: wrap;
+            white-space: normal;
+          }
+          .jod-table .jod-challan,
+          .jod-table .jod-party,
+          .jod-table .jod-date {
+            white-space: normal;
+            overflow: visible;
+            text-overflow: unset;
+            overflow-wrap: break-word;
+            word-break: normal;
+          }
+          .jod-table .num {
+            text-align: left;
+          }
+          .jod-table .num.jod-m-label::before {
+            content: attr(data-label);
+          }
         }
       `}</style>
 
@@ -1478,7 +1627,7 @@ export default function JobOrderDashboard() {
         <div className="pagehead-text">
           <h2>Job Order Dashboard</h2>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div className="jod-head-actions">
           <button type="button" className="btn btn-ghost btn-sm" onClick={load} disabled={loading}>
             {loading ? "Refreshing…" : "Refresh"}
           </button>
@@ -1864,20 +2013,38 @@ export default function JobOrderDashboard() {
                               </span>
                             </span>
                           </td>
-                          <td className="jod-clip jod-party" title={group.sendFromName}>{group.sendFromName}</td>
-                          <td className="jod-clip jod-party" title={group.sendToName}>{group.sendToName}</td>
-                          <td className="jod-clip jod-date">{group.dcDateLabel}</td>
-                          <td className="jod-clip jod-date">{group.expectedLabel}</td>
+                          <td
+                            className="jod-clip jod-party jod-m-from jod-m-label"
+                            data-label="From"
+                            title={group.sendFromName}
+                          >
+                            {group.sendFromName}
+                          </td>
+                          <td
+                            className="jod-clip jod-party jod-m-to jod-m-label"
+                            data-label="To"
+                            title={group.sendToName}
+                          >
+                            {group.sendToName}
+                          </td>
+                          <td className="jod-clip jod-date jod-m-dc jod-m-label" data-label="Dc">
+                            {group.dcDateLabel}
+                          </td>
+                          <td className="jod-clip jod-date jod-m-exp jod-m-label" data-label="Exp">
+                            {group.expectedLabel}
+                          </td>
                           <td className="jod-clip jod-date jod-hide-laptop">{group.deliveryLabel}</td>
                           <td className="jod-clip jod-hide-laptop">
                             {group.delayLabel === "—"
                               ? "—"
                               : <span className={delayClass}>{group.delayLabel}</span>}
                           </td>
-                          <td className="num">{formatQty(group.orderQty)}</td>
-                          <td className="num">{formatQty(group.ready)}</td>
-                          <td className="num">{group.dispatch ? formatQty(group.dispatch) : "—"}</td>
-                          <td className="num">{formatQty(group.received)}</td>
+                          <td className="num jod-m-label" data-label="Order">{formatQty(group.orderQty)}</td>
+                          <td className="num jod-m-label" data-label="Ready">{formatQty(group.ready)}</td>
+                          <td className="num jod-m-label" data-label="Disp">
+                            {group.dispatch ? formatQty(group.dispatch) : "—"}
+                          </td>
+                          <td className="num jod-m-label" data-label="Recv">{formatQty(group.received)}</td>
                           <td className="jod-status" title={group.pipeline}>
                             <span className={`jod-pill${pill ? ` ${pill}` : ""}`}>{group.pipeline}</span>
                           </td>
@@ -1936,18 +2103,24 @@ export default function JobOrderDashboard() {
                                     </span>
                                   )}
                                 </td>
-                                <td className="jod-clip jod-date">{line.dcDateLabel}</td>
-                                <td className="jod-clip jod-date">{line.expectedLabel}</td>
+                                <td className="jod-clip jod-date jod-m-dc jod-m-label" data-label="Dc">
+                                  {line.dcDateLabel}
+                                </td>
+                                <td className="jod-clip jod-date jod-m-exp jod-m-label" data-label="Exp">
+                                  {line.expectedLabel}
+                                </td>
                                 <td className="jod-clip jod-date jod-hide-laptop">{line.deliveryLabel}</td>
                                 <td className="jod-clip jod-hide-laptop">
                                   {line.delayLabel === "—"
                                     ? "—"
                                     : <span className={childDelayClass}>{line.delayLabel}</span>}
                                 </td>
-                                <td className="num">{formatQty(line.orderQty)}</td>
-                                <td className="num">{formatQty(line.ready)}</td>
-                                <td className="num">{line.dispatch ? formatQty(line.dispatch) : "—"}</td>
-                                <td className="num">{formatQty(line.received)}</td>
+                                <td className="num jod-m-label" data-label="Order">{formatQty(line.orderQty)}</td>
+                                <td className="num jod-m-label" data-label="Ready">{formatQty(line.ready)}</td>
+                                <td className="num jod-m-label" data-label="Disp">
+                                  {line.dispatch ? formatQty(line.dispatch) : "—"}
+                                </td>
+                                <td className="num jod-m-label" data-label="Recv">{formatQty(line.received)}</td>
                                 <td className="jod-status" title={line.pipeline}>
                                   <span className={`jod-pill${childPill ? ` ${childPill}` : ""}`}>
                                     {line.pipeline}
