@@ -22,6 +22,7 @@ import VendorMaster from './pages/VendorMaster';
 import InwardVendorMaster from './pages/InwardVendorMaster';
 import JobOrderReport from './pages/JobOrderReport';
 import EmbedLiveStock from './pages/EmbedLiveStock';
+import OfflineBanner from './components/OfflineBanner';
 
 const ROLE_ACCESS = {
   dashboard: ["admin", "store", "store_manager", "purchase", "vendor"],
@@ -274,6 +275,7 @@ function AppRoutes() {
 export default function App() {
   return (
     <AuthProvider>
+      <OfflineBanner />
       <AppRoutes />
     </AuthProvider>
   );

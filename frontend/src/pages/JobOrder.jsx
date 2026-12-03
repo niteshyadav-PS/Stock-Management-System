@@ -474,6 +474,13 @@ async function apiPost(path, body) {
     } catch {
       /* non-JSON error body */
     }
+    // Handle token expiration - redirect to login
+    if (res.status === 401 && !window.location.pathname.includes("/login")) {
+      sessionStorage.removeItem("sy_token");
+      sessionStorage.removeItem("sy_user");
+      window.location.href = "/login";
+      throw new Error("Session expired. Please log in again.");
+    }
     throw new Error(errMsg);
   }
   return res.json();

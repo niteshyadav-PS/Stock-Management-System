@@ -564,11 +564,18 @@ router.patch('/:id', authMiddleware, requireRole(...ALLOWED_ROLES), async (req, 
       if (!orderedQty || orderedQty <= 0) return res.status(400).json({ error: `"${name}": qty must be > 0.` });
       if (!price || price <= 0)           return res.status(400).json({ error: `"${name}": unit price must be > 0.` });
 
-      const received = receivedForPoItem(inwarded, po, name);
-      if (orderedQty < received - 0.00001)
-        return res.status(400).json({
-          error: `"${name}": ordered qty (${orderedQty}) can't be less than already-received qty (${received}).`,
-        });
+      // Find the existing item in the PO to check if quantity is actually being changed
+      const existingItem = (po.items || []).find(item => item.name === name);
+      const existingQty = existingItem ? parseFloat(existingItem.orderedQty) : 0;
+      
+      // Only validate against received qty if the ordered quantity is being reduced
+      if (orderedQty < existingQty - 0.00001) {
+        const received = receivedForPoItem(inwarded, po, name);
+        if (orderedQty < received - 0.00001)
+          return res.status(400).json({
+            error: `"${name}": ordered qty (${orderedQty}) can't be less than already received qty (${received}).`,
+          });
+      }
 
       cleanItems.push({
         name, code: it.code || '', category: it.category || '', uom: it.uom || '',

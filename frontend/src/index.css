@@ -227,6 +227,21 @@ body {
 }
 .topbar-user-logout:hover { background: var(--teal-dark); }
 
+/* ── Offline banner (PWA) ─────────────────────────────────────────────────── */
+.offline-banner {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  padding: 8px 16px;
+  background: var(--amber);
+  color: #1c1a16;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
 /* ── Sidebar — slides in/out on all screens ──────────────────────────────── */
 .nav {
   position: fixed; top: 0; left: 0; height: 100%;
