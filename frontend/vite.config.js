@@ -24,7 +24,7 @@ export default defineConfig(({ mode }) => {
         ],
         manifest: {
           name: 'Stock Management System',
-          short_name: 'StockYard',
+          short_name: 'Store ERP',
           description: 'Profile Solutions stock, store, and job-order management',
           theme_color: '#1f5c52',
           background_color: '#f5f2eb',
