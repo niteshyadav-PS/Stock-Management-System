@@ -172,7 +172,7 @@ export default function VendorMaster() {
   }
 
   return (
-    <div className="vm-page">
+    <div className="vm-page page-compact">
       <div className="pagehead">
         <div className="pagehead-text">
           <h2>Vendor Master</h2>
@@ -341,14 +341,22 @@ export default function VendorMaster() {
         </div>
 
         <div className="tablewrap vm-tablewrap">
-          <table className="vm-table">
+          <table className="vm-table vm-table--vendors">
+            <colgroup>
+              <col className="vm-col-name" />
+              <col className="vm-col-type" />
+              <col className="vm-col-category" />
+              <col className="vm-col-address" />
+              <col className="vm-col-status" />
+              <col className="vm-col-actions" />
+            </colgroup>
             <thead>
               <tr>
-                <th>Name</th>
-                <th>Type</th>
-                <th>Category</th>
-                <th>Address</th>
-                <th>Status</th>
+                <th className="vm-name-col">Name</th>
+                <th className="vm-type-col">Type</th>
+                <th className="vm-category-col">Category</th>
+                <th className="vm-address-col">Address</th>
+                <th className="vm-status-col">Status</th>
                 <th className="vm-actions-col">Actions</th>
               </tr>
             </thead>
@@ -360,91 +368,107 @@ export default function VendorMaster() {
                   </td>
                 </tr>
               )}
-              {pageItems.map((v) => (
-                <tr
-                  key={v._id}
-                  className={[
-                    v.active === false ? "vm-row-inactive" : "",
-                    editingId === v._id ? "vm-row-editing" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" ") || undefined}
-                >
-                  <td className="vm-name">{v.name}</td>
-                  <td className="nowrap vm-cell-meta" data-label="Type">
-                    {jobTypeLabel(v.jobType)}
-                  </td>
-                  <td className="nowrap vm-cell-meta" data-label="Category">
-                    {v.jobType === "powder_coating"
-                      ? VENDOR_MATERIAL_CATEGORIES.find(
-                          (c) => c.id === v.materialCategory,
-                        )?.label || "—"
-                      : "—"}
-                  </td>
-                  <td className="vm-address vm-cell-meta" data-label="Address">
-                    {v.address || "—"}
-                  </td>
-                  <td className="nowrap vm-cell-status">
-                    <button
-                      type="button"
-                      className={
-                        v.active === false ? "vm-badge off" : "vm-badge on"
-                      }
-                      title={
-                        v.active === false
-                          ? "Click to activate"
-                          : "Click to deactivate"
-                      }
-                      onClick={() =>
-                        v.active === false
-                          ? handleReactivate(v)
-                          : handleDeactivate(v)
-                      }
+              {pageItems.map((v) => {
+                const typeLabel = jobTypeLabel(v.jobType);
+                const categoryLabel =
+                  v.jobType === "powder_coating"
+                    ? VENDOR_MATERIAL_CATEGORIES.find(
+                        (c) => c.id === v.materialCategory,
+                      )?.label || "—"
+                    : "—";
+                return (
+                  <tr
+                    key={v._id}
+                    className={[
+                      v.active === false ? "vm-row-inactive" : "",
+                      editingId === v._id ? "vm-row-editing" : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ") || undefined}
+                  >
+                    <td className="vm-name">{v.name}</td>
+                    <td className="nowrap vm-cell-meta vm-type-col" data-label="Type">
+                      {typeLabel}
+                    </td>
+                    <td
+                      className="nowrap vm-cell-meta vm-category-col"
+                      data-label="Category"
                     >
-                      {v.active === false ? "Inactive" : "Active"}
-                    </button>
-                  </td>
-                  <td className="vm-actions-col">
-                    <div className="vm-row-actions">
+                      {categoryLabel}
+                    </td>
+                    <td className="vm-address vm-cell-meta vm-address-col" data-label="Address">
+                      {v.address || "—"}
+                    </td>
+                    <td className="nowrap vm-cell-status vm-status-col">
                       <button
                         type="button"
-                        className="btn btn-sm btn-ghost"
-                        onClick={() => startEdit(v)}
+                        className={
+                          v.active === false ? "vm-badge off" : "vm-badge on"
+                        }
+                        title={
+                          v.active === false
+                            ? "Click to activate"
+                            : "Click to deactivate"
+                        }
+                        onClick={() =>
+                          v.active === false
+                            ? handleReactivate(v)
+                            : handleDeactivate(v)
+                        }
                       >
-                        Edit
+                        {v.active === false ? "Inactive" : "Active"}
                       </button>
-                      {v.active === false ? (
+                    </td>
+                    <td className="vm-actions-col">
+                      <div className="vm-row-actions">
                         <button
                           type="button"
-                          className="btn btn-sm btn-in"
-                          onClick={() => handleReactivate(v)}
-                          title="Activate"
+                          className="vm-act"
+                          onClick={() => startEdit(v)}
                         >
-                          On
+                          Edit
                         </button>
-                      ) : (
+                        {v.active === false ? (
+                          <button
+                            type="button"
+                            className="vm-act vm-act--solid"
+                            onClick={() => handleReactivate(v)}
+                            title="Activate"
+                          >
+                            On
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="vm-act vm-act--muted"
+                            onClick={() => handleDeactivate(v)}
+                            title="Deactivate"
+                          >
+                            Off
+                          </button>
+                        )}
                         <button
                           type="button"
-                          className="btn btn-sm btn-ghost"
-                          onClick={() => handleDeactivate(v)}
-                          title="Deactivate"
+                          className="vm-act vm-act--icon"
+                          onClick={() => handleHardDelete(v)}
+                          title="Delete vendor"
+                          aria-label="Delete vendor"
                         >
-                          Off
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path
+                              d="M9 3h6m-8 4h10m-1.5 0-.7 12.1a1.5 1.5 0 0 1-1.5 1.4H9.7a1.5 1.5 0 0 1-1.5-1.4L7.5 7M10 11v6m4-6v6"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
                         </button>
-                      )}
-                      <button
-                        type="button"
-                        className="btn-del btn-sm"
-                        onClick={() => handleHardDelete(v)}
-                        title="Delete vendor"
-                        aria-label="Delete vendor"
-                      >
-                        🗑
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

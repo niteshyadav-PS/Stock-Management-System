@@ -290,13 +290,13 @@ function PRStatusPie({ data }) {
         boxSizing: "border-box",
       }}
     >
-      <ResponsiveContainer width="100%" height={220}>
+      <ResponsiveContainer width="100%" height={160}>
         <PieChart tabIndex={-1}>
           <Pie
             data={data}
             cx="50%"
             cy="50%"
-            outerRadius={80}
+            outerRadius={58}
             dataKey="value"
             label={renderLabel}
             labelLine={false}
@@ -363,10 +363,10 @@ function TopItemsBar({ data, xKey, yKey, color, label, valuePrefix }) {
         boxSizing: "border-box",
       }}
     >
-      <ResponsiveContainer width="100%" height={220}>
+      <ResponsiveContainer width="100%" height={170}>
         <BarChart
           data={data}
-          margin={{ top: 4, right: 10, left: 0, bottom: 60 }}
+          margin={{ top: 4, right: 8, left: 0, bottom: 48 }}
           barCategoryGap="38%"
           tabIndex={-1}
         >
@@ -414,10 +414,10 @@ function InwardTrendLine({ data }) {
         boxSizing: "border-box",
       }}
     >
-      <ResponsiveContainer width="100%" height={180}>
+      <ResponsiveContainer width="100%" height={150}>
         <LineChart
           data={data}
-          margin={{ top: 4, right: 10, left: 0, bottom: 0 }}
+          margin={{ top: 4, right: 8, left: 0, bottom: 0 }}
           tabIndex={-1}
         >
           <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -633,13 +633,7 @@ function AdminDashboard({
   return (
     <>
       {/* Stat cards */}
-      <div
-        className="statrow"
-        style={{
-          gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
-          gap: 12,
-        }}
-      >
+      <div className="statrow">
         {cards.map((c, i) => (
           <StatCard
             key={i}
@@ -658,20 +652,12 @@ function AdminDashboard({
       </div>
 
       {/* Charts row */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-          gap: 16,
-          marginBottom: 20,
-          minWidth: 0,
-        }}
-      >
-        <div className="card" style={{ marginBottom: 0 }}>
+      <div className="dash-charts">
+        <div className="card">
           <SectionHeader title="PR Status Distribution" />
           <PRStatusPie data={prStatusData} />
         </div>
-        <div className="card" style={{ marginBottom: 0 }}>
+        <div className="card">
           <SectionHeader title="Top 10 Inward Items (Qty)" />
           <TopItemsBar
             data={topInward}
@@ -681,7 +667,7 @@ function AdminDashboard({
             label="Inward Qty"
           />
         </div>
-        <div className="card" style={{ marginBottom: 0 }}>
+        <div className="card">
           <SectionHeader title="Top 10 Outward Items (Qty)" />
           <TopItemsBar
             data={topOutward}
@@ -694,16 +680,8 @@ function AdminDashboard({
       </div>
 
       {/* Pricing charts row — admin only */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-          gap: 16,
-          marginBottom: 20,
-          minWidth: 0,
-        }}
-      >
-        <div className="card" style={{ marginBottom: 0 }}>
+      <div className="dash-charts">
+        <div className="card">
           <SectionHeader title="Top 10 Items by Unit Price (₹)" />
           {topUnitPrice.length ? (
             <TopItemsBar
@@ -718,7 +696,7 @@ function AdminDashboard({
             <div className="empty">No priced inward entries yet.</div>
           )}
         </div>
-        <div className="card" style={{ marginBottom: 0 }}>
+        <div className="card">
           <div
             style={{
               display: "flex",
@@ -1030,10 +1008,7 @@ function PurchaseDashboard({
 
   return (
     <>
-      <div
-        className="statrow"
-        style={{ gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))" }}
-      >
+      <div className="statrow">
         {cards.map((c, i) => (
           <StatCard
             key={i}
@@ -1053,20 +1028,12 @@ function PurchaseDashboard({
       </div>
 
       {/* Charts */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-          gap: 16,
-          marginBottom: 20,
-          minWidth: 0,
-        }}
-      >
-        <div className="card" style={{ marginBottom: 0 }}>
+      <div className="dash-charts">
+        <div className="card">
           <SectionHeader title="PR Status Distribution" />
           <PRStatusPie data={prStatusData} />
         </div>
-        <div className="card" style={{ marginBottom: 0 }}>
+        <div className="card">
           <SectionHeader title="Top 10 Items by Value (₹)" />
           <TopItemsBar
             data={topByValue}
@@ -1076,7 +1043,7 @@ function PurchaseDashboard({
             label="Value (₹)"
           />
         </div>
-        <div className="card" style={{ marginBottom: 0 }}>
+        <div className="card">
           <SectionHeader title="Top 10 Items by Outward Qty" />
           <TopItemsBar
             data={topOutward}
@@ -1420,10 +1387,7 @@ function StoreDashboard({
 
   return (
     <>
-      <div
-        className="statrow"
-        style={{ gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))" }}
-      >
+      <div className="statrow">
         {cards.map((c, i) => (
           <StatCard
             key={i}
@@ -1441,20 +1405,12 @@ function StoreDashboard({
         ))}
       </div>
       {/* Charts */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-          gap: 16,
-          marginBottom: 20,
-          minWidth: 0,
-        }}
-      >
-        <div className="card" style={{ marginBottom: 0 }}>
+      <div className="dash-charts">
+        <div className="card">
           <SectionHeader title="Inward Trend (Last 14 Days)" />
           <InwardTrendLine data={trendData} />
         </div>
-        <div className="card" style={{ marginBottom: 0 }}>
+        <div className="card">
           <SectionHeader title="Top 10 Outward Items (Qty)" />
           <TopItemsBar
             data={topOutward}
@@ -1464,7 +1420,7 @@ function StoreDashboard({
             label="Outward Qty"
           />
         </div>
-        <div className="card" style={{ marginBottom: 0 }}>
+        <div className="card">
           <SectionHeader title="PR Status" />
           <PRStatusPie data={prStatusData} />
         </div>
@@ -1948,30 +1904,123 @@ export default function Dashboard() {
   ];
 
   return (
-    <>
+    <div className="dash-page page-compact">
       <style>{`
-  .stat .label {
-    font-size: 10px !important;
-    line-height: 1.3 !important;
-    word-break: break-word !important;
-    white-space: normal !important;
-  }
-  .stat {
-    min-width: 0 !important;
-    padding: 14px 12px !important;
-  }
-  @media (max-width: 600px) {
-    .statrow {
-      grid-template-columns: repeat(2, 1fr) !important;
-    }
-  }
-  @media (max-width: 400px) {
-    .statrow {
-      grid-template-columns: 1fr 1fr !important;
-      gap: 8px !important;
-    }
-  }
-`}</style>
+        .dash-page .pagehead { margin-bottom: 10px; }
+        .dash-page .pagehead h2 {
+          margin: 0;
+          font-size: 18px;
+          font-weight: 700;
+        }
+        .dash-page .pagehead-text p {
+          margin: 4px 0 0;
+          font-size: 12.5px;
+          color: var(--text-3);
+        }
+        .dash-page .statrow {
+          display: grid !important;
+          grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
+          gap: 8px !important;
+          margin-bottom: 12px !important;
+        }
+        .dash-page .stat {
+          min-width: 0 !important;
+          padding: 10px 12px 9px !important;
+          border-radius: var(--radius) !important;
+          gap: 4px !important;
+          box-shadow: var(--shadow-xs) !important;
+        }
+        .dash-page .stat:hover {
+          transform: none !important;
+          box-shadow: var(--shadow-sm) !important;
+        }
+        .dash-page .stat::before {
+          height: 2px !important;
+        }
+        .dash-page .stat .label {
+          font-size: 9.5px !important;
+          letter-spacing: 0.06em !important;
+          line-height: 1.25 !important;
+          word-break: break-word !important;
+          white-space: normal !important;
+        }
+        .dash-page .stat .value {
+          font-size: 20px !important;
+          line-height: 1.1 !important;
+        }
+        .dash-page .dash-charts {
+          display: grid;
+          grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+          gap: 10px;
+          margin-bottom: 12px;
+          min-width: 0;
+        }
+        .dash-page .dash-charts .card {
+          margin-bottom: 0 !important;
+          padding: 10px 12px !important;
+        }
+        .dash-page .dash-charts .card h3,
+        .dash-page .card h3 {
+          margin: 0 0 8px !important;
+          font-size: 10px !important;
+          letter-spacing: 0.08em;
+        }
+        .dash-page .card {
+          padding: 10px 12px !important;
+          margin-bottom: 10px !important;
+        }
+        .dash-page .tablewrap th,
+        .dash-page .tablewrap td {
+          padding: 5px 7px !important;
+          font-size: 11.5px !important;
+        }
+        .dash-page .tablewrap thead th {
+          padding: 5px 7px !important;
+          font-size: 9px !important;
+        }
+        .dash-page .dash-chart {
+          width: 100%;
+          min-width: 0;
+          overflow: hidden;
+        }
+        .dash-page .dash-chart--sm .recharts-responsive-container {
+          max-height: 160px;
+        }
+        @media (max-width: 720px) {
+          .dash-page .pagehead { margin-bottom: 8px; }
+          .dash-page .pagehead h2 { font-size: 15px; }
+          .dash-page .pagehead-text p { display: none; }
+          .dash-page .statrow {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 6px !important;
+            margin-bottom: 10px !important;
+          }
+          .dash-page .stat {
+            padding: 8px 10px 7px !important;
+          }
+          .dash-page .stat .label {
+            font-size: 9px !important;
+          }
+          .dash-page .stat .value {
+            font-size: 17px !important;
+          }
+          .dash-page .dash-charts {
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-bottom: 10px;
+          }
+          .dash-page .dash-charts .card,
+          .dash-page .card {
+            padding: 8px 10px !important;
+            margin-bottom: 8px !important;
+          }
+          .dash-page .tablewrap th,
+          .dash-page .tablewrap td {
+            padding: 4px 6px !important;
+            font-size: 11px !important;
+          }
+        }
+      `}</style>
 
       <div className="pagehead">
         <div className="pagehead-text">
@@ -1988,12 +2037,12 @@ export default function Dashboard() {
       </div>
 
       {err && (
-        <p className="msg err" style={{ marginBottom: 16 }}>
+        <p className="msg err" style={{ marginBottom: 10 }}>
           Error loading data: {err}
         </p>
       )}
       {loading && (
-        <p style={{ color: "var(--text-3)", fontSize: 13 }}>Loading…</p>
+        <p style={{ color: "var(--text-3)", fontSize: 12.5 }}>Loading…</p>
       )}
 
       {!loading && (
@@ -2007,6 +2056,6 @@ export default function Dashboard() {
           {dashboardType === "store" && <StoreDashboard {...sharedProps} />}
         </>
       )}
-    </>
+    </div>
   );
 }

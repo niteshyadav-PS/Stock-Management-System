@@ -584,6 +584,28 @@ export default function OutwardEntry() {
   const [cf, setCf] = useState(EMPTY_CF);
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [showNewForm, setShowNewForm] = useState(false);
+  // New-entry toggle is phone/tablet only; desktop always shows the form.
+  const [isPhoneOrTab, setIsPhoneOrTab] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 1024px)").matches
+      : false
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1024px)");
+    const sync = () => setIsPhoneOrTab(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  function closeNewForm() {
+    setShowNewForm(false);
+    setHeader({ ...EMPTY_HEADER, date: todayStr() });
+    setItems([{ ...EMPTY_ITEM }]);
+    setMsg({ text: "", ok: true });
+  }
   const fromDateRef = useRef(fromDate);
   const toDateRef = useRef(toDate);
   useEffect(() => {
@@ -1145,7 +1167,7 @@ export default function OutwardEntry() {
   }
 
   return (
-    <>
+    <div className="outward-page">
       {/* Compact form layout overrides — scoped to this page */}
       <style>{`
         .compact-form .formgrid {
@@ -1182,7 +1204,6 @@ export default function OutwardEntry() {
           gap: 10px;
         }
 
-        /* Item rows */
         .item-rows { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 4px; }
         .item-rows .btn-ghost.btn-sm { width: auto; align-self: flex-start; }
         .item-row {
@@ -1205,12 +1226,112 @@ export default function OutwardEntry() {
         }
         .item-row-remove:disabled { opacity: 0.35; cursor: not-allowed; }
 
-        /* Recent outward entries — taller rows, taller section */
         .entries-section .tablewrap { max-height: 82vh !important; overflow-x: auto; -webkit-overflow-scrolling: touch; }
         .entries-section table td,
-        .entries-section table th { padding: 16px 14px; }
+        .entries-section table th { padding: 10px 8px; }
+        .out-filters {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+          align-items: flex-end;
+          margin-bottom: 12px;
+        }
+        .out-filters .out-filter-field {
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+          min-width: 170px;
+        }
+        .out-filters .out-filter-field.out-filter-search {
+          min-width: 240px;
+          flex: 1 1 240px;
+        }
+        .out-filters .out-filter-label {
+          font-size: 12px;
+          color: #5a5444;
+          font-weight: 600;
+          letter-spacing: 0.1px;
+        }
+        .out-filters .out-filter-input {
+          border: 1.5px solid var(--line);
+          border-radius: var(--radius);
+          padding: 0 12px;
+          height: 38px;
+          font-size: 13px;
+          font-family: inherit;
+          background: #fff;
+          color: var(--ink);
+          width: 100%;
+          box-sizing: border-box;
+          transition: border-color var(--transition), box-shadow var(--transition);
+        }
+        .out-filters .out-filter-input:focus {
+          outline: none;
+          border-color: var(--teal);
+          box-shadow: 0 0 0 3px rgba(31, 92, 82, 0.1);
+        }
+        .out-filters .out-filter-actions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          align-items: center;
+        }
+        .out-filters .out-filter-actions .btn,
+        .out-filters .out-filter-actions .btn-del {
+          height: 38px;
+          padding: 0 14px;
+          font-size: 13px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .out-bulk-card {
+          margin-bottom: 12px;
+        }
+        .out-bulk-upload.uploadbox {
+          padding: 14px 16px;
+          border-radius: 8px;
+        }
+        .out-bulk-upload.uploadbox label {
+          padding: 8px 14px;
+          font-size: 12.5px;
+          min-height: 34px;
+          box-shadow: none;
+        }
+        .out-bulk-upload.uploadbox .hint {
+          margin-top: 8px;
+          font-size: 12px;
+          line-height: 1.3;
+        }
+        .out-head-actions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          align-items: center;
+        }
+        /* New entry button: phone + tablet only */
+        .out-new-entry-btn {
+          display: none !important;
+        }
+        @media (max-width: 1024px) {
+          .out-new-entry-btn {
+            display: inline-flex !important;
+          }
+        }
+        @media (min-width: 1025px) {
+          .out-form-cancel {
+            display: none !important;
+          }
+        }
+        .out-form-head {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 4px;
+        }
+        .out-form-head h3 { margin: 0; }
+        .out-form-head h3::after { display: none; }
 
-        /* ---------- Responsive breakpoints ---------- */
         @media (max-width: 1100px) {
           .compact-form .formgrid { grid-template-columns: repeat(3, 1fr); }
           .compact-form .readonly-row { grid-template-columns: repeat(4, 1fr); }
@@ -1223,22 +1344,254 @@ export default function OutwardEntry() {
           .item-row-remove { position: absolute; bottom: 8px; right: 10px; }
         }
 
-        @media (max-width: 600px) {
-          .pagehead { flex-direction: column; align-items: flex-start; gap: 8px; }
-          .card { padding: 12px; }
-          .compact-form .formgrid { grid-template-columns: 1fr; }
-          .compact-form .readonly-row { grid-template-columns: repeat(2, 1fr); }
-          .item-row { grid-template-columns: 1fr; padding-bottom: 44px; }
-          .item-row-remove { bottom: 8px; right: 8px; }
-          .actionrow { flex-direction: column; align-items: stretch; }
-          .actionrow .btn { width: 100%; }
-          .entries-section table { min-width: 900px; }
-          .uploadbox { flex-direction: column; align-items: flex-start; }
+        @media (max-width: 720px) {
+          .outward-page .pagehead {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+            margin-bottom: 10px;
+          }
+          .outward-page .pagehead-text p { display: none; }
+          .outward-page .pagehead h2 { font-size: 15px; }
+          .outward-page .out-head-actions {
+            width: 100%;
+            flex-direction: column;
+            align-items: stretch;
+          }
+          .outward-page .out-head-actions .btn {
+            width: 100%;
+            justify-content: center;
+            min-height: 34px;
+            height: 34px;
+            padding: 0 12px;
+            font-size: 12px;
+          }
+          .outward-page .card {
+            padding: 10px;
+            margin-bottom: 10px;
+          }
+          .outward-page .card h3,
+          .outward-page .compact-form h3 {
+            margin: 0 0 8px;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+          }
+          .outward-page .out-bulk-card {
+            padding: 8px 10px;
+            margin-bottom: 10px;
+          }
+          .outward-page .out-bulk-card h3 {
+            margin: 0 0 6px;
+          }
+          .outward-page .out-bulk-upload.uploadbox {
+            padding: 10px;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+          }
+          .outward-page .out-bulk-upload.uploadbox label {
+            width: 100%;
+            justify-content: center;
+            min-height: 32px;
+            height: 32px;
+            font-size: 12px;
+            padding: 0 12px;
+          }
+          .outward-page .out-bulk-upload.uploadbox .hint {
+            font-size: 11px;
+            margin-top: 4px;
+            line-height: 1.3;
+          }
+          .compact-form .formgrid {
+            grid-template-columns: 1fr;
+            gap: 8px;
+          }
+          .compact-form .readonly-row {
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+          }
+          .compact-form .field label {
+            font-size: 10.5px;
+            margin-bottom: 3px;
+          }
+          .compact-form .field input,
+          .compact-form .field select {
+            height: 32px !important;
+            padding: 5px 9px !important;
+            font-size: 12px !important;
+            border-radius: 5px;
+          }
+          .item-rows { gap: 8px; width: 100%; }
+          .outward-page .item-rows > .btn,
+          .outward-page .item-rows .btn-ghost.btn-sm,
+          .outward-page .out-add-item {
+            width: 100% !important;
+            justify-content: center !important;
+            height: 30px !important;
+            min-height: 30px !important;
+            max-height: 30px !important;
+            padding: 0 10px !important;
+            font-size: 11.5px !important;
+            line-height: 1 !important;
+            box-sizing: border-box !important;
+          }
+          .item-row {
+            grid-template-columns: 1fr;
+            gap: 8px;
+            padding: 8px;
+            padding-bottom: 40px;
+            border-radius: 6px;
+          }
+          .item-row .field label { font-size: 10.5px; }
+          .item-row .field input,
+          .item-row .field select {
+            height: 30px !important;
+            padding: 4px 8px !important;
+            font-size: 11.5px !important;
+          }
+          .item-row-remove {
+            height: 28px;
+            width: 28px;
+            bottom: 8px;
+            right: 8px;
+            font-size: 14px;
+          }
+          .outward-page .actionrow {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+            margin-top: 8px;
+          }
+          .outward-page .actionrow .btn {
+            width: 100% !important;
+            justify-content: center !important;
+            height: 32px !important;
+            min-height: 32px !important;
+            max-height: 32px !important;
+            padding: 0 12px !important;
+            font-size: 12px !important;
+            line-height: 1 !important;
+            box-sizing: border-box !important;
+          }
+          .outward-page .entries-section.card {
+            padding: 8px 8px 6px;
+          }
+          .out-filters {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: end;
+            gap: 6px;
+            margin-bottom: 8px;
+          }
+          .out-filters .out-filter-field.out-filter-search {
+            grid-column: 1 / -1;
+            min-width: 0;
+            width: 100%;
+            flex: none;
+          }
+          .out-filters .out-filter-field {
+            min-width: 0;
+            width: auto;
+            gap: 3px;
+          }
+          .out-filters .out-filter-label {
+            font-size: 10.5px;
+          }
+          .out-filters .out-filter-input {
+            height: 30px !important;
+            padding: 0 8px !important;
+            font-size: 11.5px !important;
+            border-radius: 5px;
+            border-width: 1px;
+          }
+          .out-filters .out-filter-actions {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 100%;
+            gap: 6px;
+          }
+          .out-filters .out-filter-actions .btn-del {
+            grid-column: 1 / -1;
+          }
+          .out-filters .out-filter-actions .btn,
+          .out-filters .out-filter-actions .btn-del {
+            width: 100% !important;
+            height: 30px !important;
+            min-height: 30px !important;
+            max-height: 30px !important;
+            padding: 0 8px !important;
+            font-size: 11px !important;
+            line-height: 1 !important;
+            justify-content: center;
+            box-sizing: border-box !important;
+          }
+          .entries-section table {
+            min-width: 1100px;
+            table-layout: auto;
+          }
+          .entries-section table td,
+          .entries-section table th {
+            padding: 5px 8px !important;
+            font-size: 11px !important;
+            white-space: nowrap !important;
+            vertical-align: middle;
+            line-height: 1.25;
+          }
+          .entries-section table thead th {
+            font-size: 9.5px !important;
+            letter-spacing: 0.03em;
+            padding: 6px 8px !important;
+          }
+          .entries-section .tablewrap {
+            max-height: min(70vh, 560px) !important;
+            border-radius: 5px;
+          }
+          .entries-section > h3 {
+            margin: 0 0 8px !important;
+            font-size: 10px !important;
+            letter-spacing: 0.08em;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 8px;
+            align-items: center;
+            line-height: 1.35;
+          }
+          .entries-section h3 > span {
+            margin-left: 0 !important;
+            display: block;
+            width: 100%;
+            font-size: 10px !important;
+            line-height: 1.3;
+            text-transform: none;
+            letter-spacing: 0;
+          }
+          .entries-section h3 > .pill-count {
+            display: inline-flex;
+            width: auto;
+            font-size: 10px;
+            padding: 0 6px;
+          }
+          .outward-page .btn-del.btn-sm,
+          .outward-page .btn.btn-sm {
+            min-height: 26px !important;
+            height: auto;
+            padding: 3px 7px !important;
+            font-size: 10.5px !important;
+          }
+          .outward-page .entries-section .btn.btn-sm,
+          .outward-page .entries-section .btn-del.btn-sm {
+            height: 30px !important;
+            min-height: 30px !important;
+            max-height: 30px !important;
+            padding: 0 8px !important;
+            font-size: 11px !important;
+          }
         }
 
         @media (max-width: 420px) {
-          .compact-form h3, .card h3 { font-size: 15px; }
-          .pagehead-text h2 { font-size: 18px; }
+          .outward-page .pagehead h2 { font-size: 14px; }
+          .compact-form .readonly-row { grid-template-columns: 1fr; }
         }
       `}</style>
 
@@ -1260,17 +1613,28 @@ export default function OutwardEntry() {
             master list.
           </p>
         </div>
+        {canEditDelete && isPhoneOrTab && !showNewForm && (
+          <div className="out-head-actions">
+            <button
+              type="button"
+              className="btn btn-out btn-sm out-new-entry-btn"
+              onClick={() => setShowNewForm(true)}
+            >
+              New outward entry
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Bulk upload */}
       {canEditDelete && (
-      <div className="card">
+      <div className="card out-bulk-card">
         <h3>Bulk upload</h3>
-        <div className="uploadbox">
+        <div className="uploadbox out-bulk-upload">
           <label htmlFor="outward-bulk">
             <svg
-              width="15"
-              height="15"
+              width="14"
+              height="14"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -1280,7 +1644,7 @@ export default function OutwardEntry() {
               <polyline points="17 8 12 3 7 8" />
               <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
-            Choose sheet (.xlsx, .xls, .csv)
+            Choose sheet
           </label>
           <input
             type="file"
@@ -1289,17 +1653,12 @@ export default function OutwardEntry() {
             onChange={handleBulk}
           />
           <div className="hint">
-            Required: <strong>Material Name, Required Qty, Qty</strong> — All
-            other columns optional: Date (dd/mm/yyyy), Project Name, Customer PO
-            Details, Issue Slip No, Department, Received By, Issued By, Remarks
-            <br />
-            Material Name must exactly match an entry in the master list.{" "}
-            <button onClick={downloadTemplate}>Download template</button>
+            <button type="button" onClick={downloadTemplate}>Download template</button>
           </div>
           {bulkMsg.text && (
             <div
               className={`alert ${bulkMsg.ok ? "ok" : "err"}`}
-              style={{ marginTop: 14, textAlign: "left" }}
+              style={{ marginTop: 8, textAlign: "left" }}
             >
               {bulkMsg.text}
             </div>
@@ -1308,15 +1667,26 @@ export default function OutwardEntry() {
       </div>
       )}
 
-      {/* Manual entry form */}
-      {canEditDelete && (
+      {/* Manual entry form: always on desktop; toggle on phone/tablet */}
+      {canEditDelete && (!isPhoneOrTab || showNewForm) && (
       <div className="card compact-form">
-        <h3>New outward entry</h3>
+        <div className="out-form-head">
+          <h3 style={{ margin: 0, flex: 1 }}>New outward entry</h3>
+          {isPhoneOrTab && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm out-form-cancel"
+              onClick={closeNewForm}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
         <p
           style={{
             fontSize: 12,
             color: "var(--text-3)",
-            margin: "-6px 0 12px",
+            margin: "8px 0 12px",
           }}
         >
           <span style={{ color: "var(--red)" }}>*</span> required &nbsp;·&nbsp;
@@ -1560,9 +1930,8 @@ export default function OutwardEntry() {
               ))}
               <button
                 type="button"
-                className="btn btn-ghost btn-sm"
+                className="btn btn-ghost btn-sm out-add-item"
                 onClick={addManualRow}
-                style={{ marginBottom: 8 }}
               >
                 + Add item
               </button>
@@ -1575,6 +1944,15 @@ export default function OutwardEntry() {
                 ? "Saving…"
                 : `Save outward entr${items.filter((it) => it.name || it.qty).length === 1 ? "y" : "ies"}`}
             </button>
+            {isPhoneOrTab && (
+              <button
+                type="button"
+                className="btn btn-ghost out-form-cancel"
+                onClick={closeNewForm}
+              >
+                Cancel
+              </button>
+            )}
             {msg.text && (
               <span className={`msg ${msg.ok ? "ok" : "err"}`}>{msg.text}</span>
             )}
@@ -1585,155 +1963,85 @@ export default function OutwardEntry() {
 
       {/* All entries table */}
       <div className="card card-wide entries-section">
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "flex-end", marginBottom: 12 }}>
-          <label style={{ display: "flex", flexDirection: "column", minWidth: 240, gap: "6px" }}>
-            <span style={{ fontSize: 12, color: "#5a5444", fontWeight: 600, letterSpacing: "0.1px" }}>Search</span>
+        <div className="out-filters">
+          <label className="out-filter-field out-filter-search">
+            <span className="out-filter-label">Search</span>
             <input
+              className="out-filter-input"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Material / project / PO / slip / remarks"
-              style={{
-                border: "1.5px solid var(--line)",
-                borderRadius: "var(--radius)",
-                padding: "10px 14px",
-                height: "var(--input-h)",
-                fontSize: "13.5px",
-                fontFamily: "'Inter', 'Poppins', sans-serif",
-                background: "#fff",
-                color: "var(--ink)",
-                width: "100%",
-                transition: "border-color var(--transition), box-shadow var(--transition)",
-              }}
-              onFocus={(e) => {
-                e.target.style.borderColor = "var(--teal)";
-                e.target.style.boxShadow = "0 0 0 3px rgba(31,92,82,.1)";
-              }}
-              onBlur={(e) => {
-                e.target.style.borderColor = "var(--line)";
-                e.target.style.boxShadow = "none";
-              }}
             />
           </label>
-          <label style={{ display: "flex", flexDirection: "column", minWidth: 170, gap: "6px" }}>
-            <span style={{ fontSize: 12, color: "#5a5444", fontWeight: 600, letterSpacing: "0.1px" }}>From date</span>
-            <input 
-              type="date" 
-              value={fromDate} 
+          <label className="out-filter-field">
+            <span className="out-filter-label">From date</span>
+            <input
+              className="out-filter-input"
+              type="date"
+              value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              style={{
-                border: "1.5px solid var(--line)",
-                borderRadius: "var(--radius)",
-                padding: "10px 14px",
-                height: "var(--input-h)",
-                fontSize: "13.5px",
-                fontFamily: "'Inter', 'Poppins', sans-serif",
-                background: "#fff",
-                color: "var(--ink)",
-                width: "100%",
-                transition: "border-color var(--transition), box-shadow var(--transition)",
-              }}
-              onFocus={(e) => {
-                e.target.style.borderColor = "var(--teal)";
-                e.target.style.boxShadow = "0 0 0 3px rgba(31,92,82,.1)";
-              }}
-              onBlur={(e) => {
-                e.target.style.borderColor = "var(--line)";
-                e.target.style.boxShadow = "none";
-              }}
             />
           </label>
-          <label style={{ display: "flex", flexDirection: "column", minWidth: 170, gap: "6px" }}>
-            <span style={{ fontSize: 12, color: "#5a5444", fontWeight: 600, letterSpacing: "0.1px" }}>To date</span>
-            <input 
-              type="date" 
-              value={toDate} 
+          <label className="out-filter-field">
+            <span className="out-filter-label">To date</span>
+            <input
+              className="out-filter-input"
+              type="date"
+              value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              style={{
-                border: "1.5px solid var(--line)",
-                borderRadius: "var(--radius)",
-                padding: "10px 14px",
-                height: "var(--input-h)",
-                fontSize: "13.5px",
-                fontFamily: "'Inter', 'Poppins', sans-serif",
-                background: "#fff",
-                color: "var(--ink)",
-                width: "100%",
-                transition: "border-color var(--transition), box-shadow var(--transition)",
-              }}
-              onFocus={(e) => {
-                e.target.style.borderColor = "var(--teal)";
-                e.target.style.boxShadow = "0 0 0 3px rgba(31,92,82,.1)";
-              }}
-              onBlur={(e) => {
-                e.target.style.borderColor = "var(--line)";
-                e.target.style.boxShadow = "none";
-              }}
             />
           </label>
-          <button
-            type="button"
-            className={
-              searchText.trim() || fromDate || toDate || Object.values(cf).some((v) => v.length)
-                ? "btn btn-ghost btn-sm"
-                : "btn btn-sm"
-            }
-            style={{
-              height: "var(--input-h)",
-              padding: "10px 14px",
-              fontSize: "13.5px",
-              fontFamily: "'Inter', 'Poppins', sans-serif",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              ...(searchText.trim() || fromDate || toDate || Object.values(cf).some((v) => v.length)
-                ? {}
-                : {
-                    background: "#fff",
-                    color: "var(--text-3)",
-                    border: "1.5px solid var(--line)",
-                  }),
-            }}
-            onClick={() => {
-              setSearchText("");
-              setFromDate("");
-              setToDate("");
-              setCf(EMPTY_CF);
-              setSelectedIds(new Set());
-            }}
-          >
-            Clear
-          </button>
-          {showBulkSelect && (
-            <>
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                style={{
-                  height: "var(--input-h)",
-                  padding: "10px 14px",
-                  fontSize: "13.5px",
-                }}
-                onClick={toggleSelectAllFiltered}
-                disabled={!filteredEntries.length || bulkDeleting}
-              >
-                {allFilteredSelected ? "Clear selection" : `Select all filtered (${filteredEntries.length})`}
-              </button>
-              <button
-                type="button"
-                className="btn-del btn-sm"
-                style={{
-                  height: "var(--input-h)",
-                  padding: "10px 14px",
-                  fontSize: "13.5px",
-                }}
-                onClick={handleBulkDeleteSelected}
-                disabled={!selectedIds.size || bulkDeleting}
-                title="Delete the selected entries"
-              >
-                {bulkDeleting ? "…" : `🗑 (${selectedIds.size})`}
-              </button>
-            </>
-          )}
+          <div className="out-filter-actions">
+            <button
+              type="button"
+              className={
+                searchText.trim() || fromDate || toDate || Object.values(cf).some((v) => v.length)
+                  ? "btn btn-ghost btn-sm"
+                  : "btn btn-sm"
+              }
+              style={
+                searchText.trim() || fromDate || toDate || Object.values(cf).some((v) => v.length)
+                  ? undefined
+                  : {
+                      background: "#fff",
+                      color: "var(--text-3)",
+                      border: "1.5px solid var(--line)",
+                    }
+              }
+              onClick={() => {
+                setSearchText("");
+                setFromDate("");
+                setToDate("");
+                setCf(EMPTY_CF);
+                setSelectedIds(new Set());
+              }}
+            >
+              Clear
+            </button>
+            {showBulkSelect && (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={toggleSelectAllFiltered}
+                  disabled={!filteredEntries.length || bulkDeleting}
+                >
+                  {allFilteredSelected
+                    ? "Clear selection"
+                    : `Select all filtered (${filteredEntries.length})`}
+                </button>
+                <button
+                  type="button"
+                  className="btn-del btn-sm"
+                  onClick={handleBulkDeleteSelected}
+                  disabled={!selectedIds.size || bulkDeleting}
+                  title="Delete the selected entries"
+                >
+                  {bulkDeleting ? "…" : `🗑 (${selectedIds.size})`}
+                </button>
+              </>
+            )}
+          </div>
         </div>
         {canBulkDeleteFiltered && !hasDateFilter && (
           <p style={{ fontSize: 12.5, color: "var(--text-3)", margin: "0 0 10px" }}>
@@ -1980,6 +2288,6 @@ export default function OutwardEntry() {
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

@@ -10,7 +10,6 @@ const STATUS_LABEL = {
   partial: 'Partially Received',
   pending: 'Pending Inward Entry',
 };
-const STATUS_COLOR = { received: '#2a9d8f', partial: '#e9a44e', pending: '#c0392b' };
 
 export default function PoMatching() {
   const navigate = useNavigate();
@@ -65,7 +64,198 @@ export default function PoMatching() {
     useClientPagination(visible, 25);
 
   return (
-    <>
+    <div className="pom-page page-compact">
+      <style>{`
+        .pom-status {
+          display: inline-flex;
+          align-items: center;
+          max-width: 100%;
+          font-size: 10.5px;
+          font-weight: 700;
+          line-height: 1.2;
+          padding: 2px 7px;
+          border-radius: 999px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          border: 1px solid transparent;
+        }
+        .pom-status.is-pending {
+          background: #fdf0ef;
+          color: #a3322a;
+          border-color: #f0d2bc;
+        }
+        .pom-status.is-partial {
+          background: #fff8e8;
+          color: #9a5a10;
+          border-color: #edd9a8;
+        }
+        .pom-status.is-received {
+          background: #eef6f5;
+          color: #16483f;
+          border-color: #c5ddd6;
+        }
+        .pom-page .statrow {
+          gap: 8px;
+          margin-bottom: 10px;
+        }
+        .pom-page .stat {
+          padding: 10px 10px 8px !important;
+        }
+        .pom-page .stat .label {
+          font-size: 9.5px !important;
+          line-height: 1.25 !important;
+        }
+        .pom-page .stat .value {
+          font-size: 20px !important;
+        }
+        .pom-page .tablewrap {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        .pom-page table {
+          min-width: 900px;
+          font-size: 11.5px;
+        }
+        .pom-page .tablewrap th,
+        .pom-page .tablewrap td {
+          padding: 5px 7px !important;
+          font-size: 11.5px !important;
+          line-height: 1.25 !important;
+          vertical-align: middle;
+        }
+        .pom-page .tablewrap thead th {
+          padding: 5px 6px !important;
+          font-size: 9px !important;
+        }
+        .pom-page .tablewrap td.mono {
+          font-size: 11px !important;
+          white-space: nowrap !important;
+          overflow-wrap: normal !important;
+          word-break: normal !important;
+        }
+        .pom-page .tablewrap td.nowrap {
+          white-space: nowrap !important;
+        }
+        .pom-page .tablewrap td.pom-vendor {
+          white-space: nowrap !important;
+          max-width: 160px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .pom-page th.pom-status-col,
+        .pom-page td.pom-status-col {
+          min-width: 130px;
+          white-space: nowrap;
+        }
+        .pom-page td.pom-act-col {
+          min-width: 90px;
+          white-space: nowrap;
+        }
+        .pom-page .pom-act-col .btn {
+          height: 26px !important;
+          min-height: 26px !important;
+          padding: 0 8px !important;
+          font-size: 11px !important;
+        }
+        .pom-filter-bar {
+          display: flex;
+          gap: 8px;
+          margin-bottom: 10px;
+          flex-wrap: wrap;
+          align-items: center;
+        }
+        .pom-filter-bar input {
+          flex: 1;
+          min-width: 180px;
+          height: 30px !important;
+          min-height: 30px !important;
+          padding: 4px 10px !important;
+          font-size: 12.5px !important;
+          box-sizing: border-box;
+        }
+        .pom-filter-btns {
+          display: flex;
+          gap: 5px;
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          padding-bottom: 1px;
+        }
+        .pom-filter-btns .btn {
+          flex: 0 0 auto;
+          height: 28px !important;
+          min-height: 28px !important;
+          padding: 0 10px !important;
+          font-size: 11.5px !important;
+          white-space: nowrap;
+        }
+        .pom-expand {
+          padding: 8px 12px 10px !important;
+        }
+        .pom-expand-title {
+          font-weight: 600;
+          font-size: 11.5px;
+          margin-bottom: 6px;
+          color: var(--text-2);
+        }
+        .pom-expand table th,
+        .pom-expand table td {
+          padding: 4px 8px !important;
+          font-size: 11px !important;
+        }
+        @media (max-width: 720px) {
+          .pom-page .statrow {
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 6px;
+            margin-bottom: 8px;
+          }
+          .pom-page .stat .value {
+            font-size: 18px !important;
+          }
+          .pom-filter-bar {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+            margin-bottom: 8px;
+          }
+          .pom-filter-bar input {
+            width: 100%;
+            min-width: 0;
+            height: 28px !important;
+            min-height: 28px !important;
+            font-size: 12px !important;
+          }
+          .pom-filter-btns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            width: 100%;
+            gap: 5px;
+            overflow: visible;
+          }
+          .pom-filter-btns .btn {
+            width: 100%;
+            justify-content: center;
+            height: 28px !important;
+            min-height: 28px !important;
+            padding: 0 6px !important;
+            font-size: 11px !important;
+          }
+          .pom-page .tablewrap th,
+          .pom-page .tablewrap td {
+            padding: 4px 6px !important;
+            font-size: 11px !important;
+          }
+          .pom-page .tablewrap thead th {
+            padding: 4px 5px !important;
+            font-size: 8.5px !important;
+          }
+          .pom-page th.pom-status-col,
+          .pom-page td.pom-status-col {
+            min-width: 120px;
+          }
+        }
+      `}</style>
       <div className="pagehead">
         <div className="pagehead-text">
           <h2>PO Matching</h2>
@@ -88,18 +278,26 @@ export default function PoMatching() {
 
       <div className="card card-wide">
         {/* Search + filter bar */}
-        <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap', alignItems: 'center',  }}>
+        <div className="pom-filter-bar">
           <input
             value={search} onChange={e => setSearch(e.target.value)}
             placeholder="Search by PO number, PR number or vendor name…"
-            style={{ flex: 1, minWidth: 200 }}
           />
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            {['all','pending','partial','received'].map(s => (
-              <button key={s} onClick={() => setFilter(s)}
+          <div className="pom-filter-btns">
+            {[
+              ['all', 'All'],
+              ['pending', 'Pending'],
+              ['partial', 'Partial'],
+              ['received', 'Received'],
+            ].map(([s, label]) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setFilter(s)}
                 className={`btn ${filter === s ? 'btn-in' : 'btn-ghost'} btn-sm`}
-                style={{ textTransform: 'capitalize' }}>
-                {s === 'all' ? 'All' : STATUS_LABEL[s]}
+                title={s === 'all' ? 'All' : STATUS_LABEL[s]}
+              >
+                {label}
               </button>
             ))}
           </div>
@@ -120,8 +318,8 @@ export default function PoMatching() {
                 <th className="num">Ordered Qty</th>
                 <th className="num">Received Qty</th>
                 <th className="num">Pending Qty</th>
-                <th>Status</th>
-                <th></th>
+                <th className="pom-status-col">Status</th>
+                <th className="pom-act-col"></th>
               </tr>
             </thead>
             <tbody>
@@ -130,6 +328,8 @@ export default function PoMatching() {
                 const totalReceived = po.items.reduce((s, i) => s + i.receivedQty, 0);
                 const totalPending  = po.items.reduce((s, i) => s + i.pendingQty,  0);
                 const isOpen = expanded === po._id;
+                const statusKey = po.status || 'pending';
+                const statusText = po.statusLabel || STATUS_LABEL[statusKey] || statusKey;
                 return (
                   <React.Fragment key={po._id}>
                     <tr
@@ -140,7 +340,7 @@ export default function PoMatching() {
                       <td className="nowrap">{toDDMMYYYY(po.poDate)}</td>
                       <td className="nowrap">{toDDMMYYYY(po.poExpectedDate) || <span style={{ color: 'var(--text-3)' }}>—</span>}</td>
                       <td className="mono">{po.prNumber}</td>
-                      <td>{po.vendorName}</td>
+                      <td className="pom-vendor" title={po.vendorName}>{po.vendorName}</td>
                       <td className="num">{po.items.length}</td>
                       <td className="num">{totalOrdered}</td>
                       <td className="num" style={{ color: '#2a9d8f', fontWeight: totalReceived > 0 ? 600 : 400 }}>
@@ -149,22 +349,22 @@ export default function PoMatching() {
                       <td className="num" style={{ color: totalPending > 0 ? 'var(--red)' : '#2a9d8f', fontWeight: 600 }}>
                         {totalPending > 0 ? totalPending : '✓'}
                       </td>
-                      <td>
-                        <span style={{
-                          fontSize: 11.5, fontWeight: 600, padding: '3px 10px',
-                          borderRadius: 20, background: STATUS_COLOR[po.status] + '22',
-                          color: STATUS_COLOR[po.status],
-                        }}>
-                          {po.statusLabel || STATUS_LABEL[po.status]}
+                      <td className="pom-status-col">
+                        <span
+                          className={`pom-status is-${statusKey}`}
+                          title={statusText}
+                        >
+                          {statusText}
                         </span>
                       </td>
-                      <td onClick={(e) => e.stopPropagation()}>
+                      <td className="pom-act-col" onClick={(e) => e.stopPropagation()}>
                         {po.status !== 'received' && (
                           <button
                             className="btn btn-sm btn-in"
                             onClick={() => goToInward(po)}
+                            title="Pending Inward Entry"
                           >
-                            Pending Inward Entry
+                            Receive
                           </button>
                         )}
                       </td>
@@ -174,15 +374,15 @@ export default function PoMatching() {
                     {isOpen && (
                       <tr>
                         <td colSpan={11} style={{ background: 'var(--paper-dim)', padding: 0 }}>
-                          <div style={{ padding: '14px 24px 18px' }}>
-                            <div style={{ fontWeight: 600, fontSize: 12.5, marginBottom: 10, color: 'var(--text-2)' }}>
+                          <div className="pom-expand">
+                            <div className="pom-expand-title">
                               Item breakdown — {po.poNumber} / {po.vendorName}
                             </div>
-                            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+                            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                               <thead>
                                 <tr style={{ background: 'var(--paper)' }}>
                                   {['Material','Code','UOM','Unit Price','Ordered Qty','Received Qty','Pending Qty','Match %'].map(h => (
-                                    <th key={h} style={{ padding: '7px 12px', textAlign: h.includes('Qty') || h === 'Unit Price' || h === 'Match %' ? 'right' : 'left', fontSize: 11, fontWeight: 700, letterSpacing: '0.04em', borderBottom: '2px solid var(--line)', whiteSpace: 'nowrap' }}>{h}</th>
+                                    <th key={h} style={{ textAlign: h.includes('Qty') || h === 'Unit Price' || h === 'Match %' ? 'right' : 'left', fontWeight: 700, letterSpacing: '0.04em', borderBottom: '1px solid var(--line)', whiteSpace: 'nowrap' }}>{h}</th>
                                   ))}
                                 </tr>
                               </thead>
@@ -192,21 +392,21 @@ export default function PoMatching() {
                                   const rowColor = pct === 100 ? '#2a9d8f22' : pct > 0 ? '#e9a44e22' : undefined;
                                   return (
                                     <tr key={idx} style={{ borderBottom: '1px solid var(--line)', background: rowColor }}>
-                                      <td style={{ padding: '7px 12px', fontWeight: 500 }}>{it.name}</td>
-                                      <td style={{ padding: '7px 12px', fontFamily: 'monospace', fontSize: 12 }}>{it.code || '—'}</td>
-                                      <td style={{ padding: '7px 12px' }}>{it.uom || '—'}</td>
-                                      <td style={{ padding: '7px 12px', textAlign: 'right' }}>{it.price > 0 ? it.price.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '—'}</td>
-                                      <td style={{ padding: '7px 12px', textAlign: 'right' }}>{it.orderedQty}</td>
-                                      <td style={{ padding: '7px 12px', textAlign: 'right', color: '#2a9d8f', fontWeight: it.receivedQty > 0 ? 600 : 400 }}>{it.receivedQty}</td>
-                                      <td style={{ padding: '7px 12px', textAlign: 'right', color: it.pendingQty > 0 ? 'var(--red)' : '#2a9d8f', fontWeight: 600 }}>
+                                      <td style={{ fontWeight: 500 }}>{it.name}</td>
+                                      <td className="mono">{it.code || '—'}</td>
+                                      <td>{it.uom || '—'}</td>
+                                      <td style={{ textAlign: 'right' }}>{it.price > 0 ? it.price.toLocaleString('en-IN', { minimumFractionDigits: 2 }) : '—'}</td>
+                                      <td style={{ textAlign: 'right' }}>{it.orderedQty}</td>
+                                      <td style={{ textAlign: 'right', color: '#2a9d8f', fontWeight: it.receivedQty > 0 ? 600 : 400 }}>{it.receivedQty}</td>
+                                      <td style={{ textAlign: 'right', color: it.pendingQty > 0 ? 'var(--red)' : '#2a9d8f', fontWeight: 600 }}>
                                         {it.pendingQty > 0 ? it.pendingQty : '✓'}
                                       </td>
-                                      <td style={{ padding: '7px 12px', textAlign: 'right' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
-                                          <div style={{ width: 60, height: 6, background: 'var(--line)', borderRadius: 4, overflow: 'hidden' }}>
-                                            <div style={{ width: `${pct}%`, height: '100%', background: pct === 100 ? '#2a9d8f' : '#e9a44e', borderRadius: 4, transition: 'width 0.3s' }} />
+                                      <td style={{ textAlign: 'right' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6 }}>
+                                          <div style={{ width: 48, height: 5, background: 'var(--line)', borderRadius: 4, overflow: 'hidden' }}>
+                                            <div style={{ width: `${pct}%`, height: '100%', background: pct === 100 ? '#2a9d8f' : '#e9a44e', borderRadius: 4 }} />
                                           </div>
-                                          <span style={{ fontSize: 12, fontWeight: 600, color: pct === 100 ? '#2a9d8f' : pct > 0 ? '#e9a44e' : 'var(--red)' }}>{pct}%</span>
+                                          <span style={{ fontSize: 11, fontWeight: 600, color: pct === 100 ? '#2a9d8f' : pct > 0 ? '#e9a44e' : 'var(--red)' }}>{pct}%</span>
                                         </div>
                                       </td>
                                     </tr>
@@ -239,6 +439,6 @@ export default function PoMatching() {
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

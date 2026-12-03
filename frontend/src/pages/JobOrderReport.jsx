@@ -211,7 +211,7 @@ export default function JobOrderReport() {
   }
 
   return (
-    <div className="jor-page">
+    <div className="jor-page page-compact">
       <div className="pagehead">
         <div className="pagehead-text">
           <h2>Job Order Report</h2>
@@ -220,7 +220,7 @@ export default function JobOrderReport() {
             status on every line.
           </p>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div className="jor-head-actions">
           <button type="button" className="btn btn-ghost btn-sm" onClick={load}>
             Refresh
           </button>

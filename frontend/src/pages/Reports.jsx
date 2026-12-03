@@ -1042,7 +1042,7 @@ export default function Reports() {
         : 0;
 
   return (
-    <>
+    <div className="page-compact">
       <style>{`
         /* Prevent the wide report table from ever forcing the whole
            document to scroll horizontally — scrolling stays inside .tablewrap */
@@ -1849,6 +1849,6 @@ export default function Reports() {
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

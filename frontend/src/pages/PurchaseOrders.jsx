@@ -850,23 +850,169 @@ export default function PurchaseOrders() {
   const prMap = Object.fromEntries(requests.map((r) => [r.prNumber, r]));
 
   const thStyle = {
-    padding: "8px 10px",
+    padding: "4px 6px",
     textAlign: "left",
-    fontSize: 11,
+    fontSize: 9,
     fontWeight: 700,
     letterSpacing: "0.04em",
-    borderBottom: "2px solid var(--line)",
+    borderBottom: "1px solid var(--line)",
     whiteSpace: "nowrap",
     background: "var(--paper-dim)",
   };
   const tdStyle = {
-    padding: "7px 10px",
+    padding: "4px 6px",
     verticalAlign: "middle",
-    fontSize: 13,
+    fontSize: 11.5,
+    lineHeight: 1.25,
   };
 
   return (
-    <>
+    <div className="po-page page-compact">
+      <style>{`
+        .po-page.page-compact { --input-h: 30px; }
+        .po-page .pagehead {
+          margin-bottom: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+        .po-page .pagehead-text p { display: none; }
+        .po-page .pagehead h2 {
+          margin: 0;
+          font-size: 15px !important;
+        }
+        .po-page .pagehead .btn {
+          height: 30px !important;
+          min-height: 30px !important;
+          padding: 0 12px !important;
+          font-size: 12px !important;
+          width: auto !important;
+          flex-shrink: 0;
+          box-shadow: none !important;
+        }
+        .po-page .card {
+          padding: 8px 10px !important;
+          margin-bottom: 8px !important;
+        }
+        .po-page .card h3 {
+          margin: 0 !important;
+          font-size: 10px !important;
+          letter-spacing: 0.08em;
+        }
+        .po-page .po-sec-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-bottom: 6px;
+        }
+        .po-page .po-sec-note {
+          font-size: 11px;
+          color: var(--text-3);
+          margin: 0 0 8px;
+          line-height: 1.35;
+        }
+        .po-page .field label { font-size: 10.5px !important; }
+        .po-page .field input,
+        .po-page .field select,
+        .po-page.page-compact .field input,
+        .po-page.page-compact .field select {
+          height: 30px !important;
+          min-height: 30px !important;
+          padding: 3px 8px !important;
+          font-size: 12.5px !important;
+          box-sizing: border-box !important;
+        }
+        .po-page .formgrid {
+          gap: 8px 10px !important;
+        }
+        .po-page .actionrow {
+          gap: 6px !important;
+          margin-top: 10px !important;
+        }
+        .po-page .actionrow .btn {
+          height: 30px !important;
+          min-height: 30px !important;
+          padding: 0 12px !important;
+          font-size: 12px !important;
+          width: auto !important;
+        }
+        .po-page .tablewrap {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        .po-page .tablewrap table {
+          min-width: 860px;
+          font-size: 11.5px;
+        }
+        .po-page .tablewrap th,
+        .po-page .tablewrap td {
+          padding: 4px 6px !important;
+          font-size: 11.5px !important;
+          line-height: 1.25 !important;
+          vertical-align: middle !important;
+        }
+        .po-page .tablewrap thead th {
+          padding: 4px 6px !important;
+          font-size: 9px !important;
+        }
+        .po-page .tablewrap td.mono {
+          font-size: 11px !important;
+          white-space: nowrap !important;
+        }
+        .po-page .tablewrap td.nowrap {
+          white-space: nowrap !important;
+        }
+        .po-page .tag {
+          font-size: 10px !important;
+          padding: 1px 6px !important;
+          line-height: 1.3 !important;
+          white-space: nowrap;
+        }
+        .po-page .po-act-cell {
+          white-space: nowrap;
+          text-align: left !important;
+        }
+        .po-page .po-act-cell .btn {
+          height: 26px !important;
+          min-height: 26px !important;
+          padding: 0 8px !important;
+          font-size: 11px !important;
+          box-shadow: none !important;
+          white-space: nowrap;
+        }
+        .po-page .po-expand {
+          padding: 8px 10px !important;
+        }
+        @media (min-width: 721px) {
+          .po-page .pagehead-text p {
+            display: block;
+            font-size: 12.5px;
+            margin: 2px 0 0;
+          }
+          .po-page .pagehead h2 { font-size: 18px !important; }
+        }
+        @media (max-width: 720px) {
+          .po-page .pagehead {
+            flex-direction: row;
+            align-items: center;
+          }
+          .po-page .po-sec-note { display: none; }
+          .po-page .tablewrap th,
+          .po-page .tablewrap td {
+            padding: 3px 5px !important;
+            font-size: 11px !important;
+          }
+          .po-page .po-act-cell .btn {
+            height: 24px !important;
+            min-height: 24px !important;
+            font-size: 10.5px !important;
+            padding: 0 7px !important;
+          }
+        }
+      `}</style>
       <div className="pagehead">
         <div className="pagehead-text">
           <h2>Purchase Orders</h2>
@@ -876,7 +1022,7 @@ export default function PurchaseOrders() {
           </p>
         </div>
         {!showForm && (
-          <button className="btn btn-in" onClick={() => setShowForm(true)}>
+          <button type="button" className="btn btn-in btn-sm" onClick={() => setShowForm(true)}>
             + Create PO
           </button>
         )}
@@ -1293,17 +1439,8 @@ export default function PurchaseOrders() {
 
       {/* ── Pending PRs section ───────────────────────────────────────────── */}
       <div className="card card-wide">
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 8,
-            marginBottom: 16,
-          }}
-        >
-          <h3 style={{ margin: 0 }}>
+        <div className="po-sec-head">
+          <h3>
             Pending Create PO
             <span className="pill-count">{eligiblePRs.length}</span>
           </h3>
@@ -1313,10 +1450,10 @@ export default function PurchaseOrders() {
             onClick={exportPendingToExcel}
             disabled={exportLoading || eligiblePRs.length === 0}
           >
-            {exportLoading ? "Exporting…" : "⭳ Export Excel"}
+            {exportLoading ? "…" : "Export Excel"}
           </button>
         </div>
-        <p style={{ fontSize: 12.5, color: "var(--text-3)", margin: "-8px 0 14px" }}>
+        <p className="po-sec-note">
           Fully ordered lines are removed here. Only items with remaining qty stay — when remaining hits 0 for every line, the PR leaves this list.
         </p>
         {eligiblePRs.length === 0 ? (
@@ -1358,7 +1495,7 @@ export default function PurchaseOrders() {
                           {STATUS_LABEL[pr.status]}
                         </span>
                       </td>
-                      <td onClick={(e) => e.stopPropagation()}>
+                      <td className="po-act-cell" onClick={(e) => e.stopPropagation()}>
                         <button
                           className="btn btn-sm btn-in"
                           onClick={() => {
@@ -1366,7 +1503,7 @@ export default function PurchaseOrders() {
                             setTimeout(() => handlePrChange(pr._id), 100);
                           }}
                         >
-                          Pending Create PO
+                          Create PO
                         </button>
                       </td>
                     </tr>
@@ -1377,7 +1514,7 @@ export default function PurchaseOrders() {
                           colSpan={8}
                           style={{ background: "var(--paper-dim)", padding: 0 }}
                         >
-                          <div style={{ padding: "14px 20px" }}>
+                          <div className="po-expand">
                             {prItemsLoading[pr._id] ? (
                               <p
                                 style={{ fontSize: 13, color: "var(--text-3)" }}
@@ -2344,6 +2481,6 @@ export default function PurchaseOrders() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

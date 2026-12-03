@@ -1353,11 +1353,11 @@ export default function VendorQc({ embedded = false, jobType = null, onUpdated }
       ];
 
   return (
-    <>
+    <div className="page-compact">
       <style>{`
-        .vq-embed-head { margin-bottom: 8px; }
-        .vq-embed-head h3 { margin: 0 0 2px; font-size: 14px; font-weight: 700; color: var(--ink); }
-        .vq-embed-head p { margin: 0; font-size: 12px; color: var(--text-2); }
+        .vq-embed-head { margin-bottom: 6px; }
+        .vq-embed-head h3 { margin: 0 0 1px; font-size: 12px; font-weight: 700; color: var(--ink); letter-spacing: 0.04em; text-transform: uppercase; }
+        .vq-embed-head p { margin: 0; font-size: 11.5px; color: var(--text-3); }
         .vq-embed-wrap {
           margin-bottom: 12px;
           width: 100%;
@@ -1375,53 +1375,76 @@ export default function VendorQc({ embedded = false, jobType = null, onUpdated }
         }
         .vq-filters {
           display: flex;
-          gap: 8px;
-          flex-wrap: wrap;
-          margin-bottom: 16px;
+          gap: 5px;
+          flex-wrap: nowrap;
+          margin-bottom: 8px;
           align-items: center;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          padding-bottom: 2px;
         }
         .vq-filters .btn {
-          height: 34px;
+          height: 28px !important;
+          min-height: 28px !important;
+          padding: 0 10px !important;
+          font-size: 11.5px !important;
           display: inline-flex;
           align-items: center;
           box-sizing: border-box;
+          flex: 0 0 auto;
+          white-space: nowrap;
+          box-shadow: none !important;
         }
         .vq-vendor-filter {
           margin-left: auto;
           display: inline-flex;
           align-items: center;
-          gap: 8px;
-          height: 34px;
-          font-size: 13px;
+          gap: 6px;
+          height: 28px;
+          font-size: 11.5px;
           font-weight: 600;
           color: var(--text-2);
+          flex: 0 0 auto;
         }
         .vq-vendor-filter select {
-          min-width: 180px;
-          max-width: 260px;
-          height: 34px;
-          padding: 0 10px;
+          min-width: 140px;
+          max-width: 200px;
+          height: 28px;
+          padding: 0 8px;
           border: 1px solid var(--line);
           border-radius: 6px;
           background: #fff;
           font-family: inherit;
-          font-size: 13px;
+          font-size: 12px;
           color: var(--ink);
           box-sizing: border-box;
         }
-        .vq-list { display: flex; flex-direction: column; gap: 18px; }
-        .vq-vendor-section { display: flex; flex-direction: column; gap: 8px; }
+        .vq-embed-wrap .searchbar,
+        .page-compact .searchbar {
+          margin-bottom: 6px;
+        }
+        .vq-embed-wrap .searchbar input,
+        .page-compact .vq-embed-wrap .searchbar input,
+        .page-compact .searchbar input {
+          height: 30px !important;
+          min-height: 30px !important;
+          padding: 2px 10px !important;
+          font-size: 12.5px !important;
+          box-sizing: border-box !important;
+        }
+        .vq-list { display: flex; flex-direction: column; gap: 12px; }
+        .vq-vendor-section { display: flex; flex-direction: column; gap: 6px; }
         .vq-vendor-head {
           display: flex;
           align-items: baseline;
           justify-content: space-between;
-          gap: 12px;
-          padding: 2px 2px 8px;
+          gap: 8px;
+          padding: 0 2px 6px;
           border-bottom: 1px solid var(--line);
         }
         .vq-vendor-title {
           margin: 0;
-          font-size: 14px;
+          font-size: 12px;
           font-weight: 700;
           letter-spacing: 0.04em;
           text-transform: uppercase;
@@ -1431,15 +1454,15 @@ export default function VendorQc({ embedded = false, jobType = null, onUpdated }
         .vq-vendor-sub {
           margin: 0;
           flex-shrink: 0;
-          font-size: 12px;
+          font-size: 11px;
           font-weight: 600;
           color: var(--text-3);
           white-space: nowrap;
         }
-        .vq-challan-stack { display: flex; flex-direction: column; gap: 8px; }
+        .vq-challan-stack { display: flex; flex-direction: column; gap: 6px; }
         .vq-card {
           border: 1px solid var(--line);
-          border-radius: 10px;
+          border-radius: 8px;
           background: #fff;
           overflow: hidden;
           transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -1448,9 +1471,9 @@ export default function VendorQc({ embedded = false, jobType = null, onUpdated }
           border-color: #cfc8b8;
           box-shadow: 0 1px 0 rgba(28, 26, 22, 0.04);
         }
-        .vq-body { padding: 4px 16px 16px; }
-        .vq-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 12px 0; align-items: start; }
-        .vq-kicker { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8a8270; margin-bottom: 4px; }
+        .vq-body { padding: 2px 12px 12px; }
+        .vq-parties { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 8px 0; align-items: start; }
+        .vq-kicker { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #8a8270; margin-bottom: 2px; }
         .vq-party-name { font-weight: 700; font-size: 13px; margin-bottom: 4px; }
         .vq-party-text { font-size: 13px; line-height: 1.45; white-space: pre-line; color: var(--text-2); word-break: break-word; }
         .vq-scroll {
@@ -2148,11 +2171,11 @@ export default function VendorQc({ embedded = false, jobType = null, onUpdated }
           text-align: left;
           background: #fff;
           border: none;
-          padding: 12px 14px;
+          padding: 8px 10px;
           font-family: inherit;
         }
         .vq-card-head.is-open { background: var(--paper-dim); }
-        .vq-card-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+        .vq-card-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
         .vq-card-toggle {
           flex: 1;
           min-width: 0;
@@ -2166,91 +2189,108 @@ export default function VendorQc({ embedded = false, jobType = null, onUpdated }
         }
         .vq-card-title {
           font-weight: 700;
-          font-size: 15px;
-          margin-top: 2px;
+          font-size: 13.5px;
+          margin-top: 1px;
           color: var(--ink);
-          line-height: 1.3;
+          line-height: 1.25;
         }
         .vq-card-chevron {
           background: transparent;
           border: none;
-          padding: 4px 2px;
+          padding: 2px;
           cursor: pointer;
-          font-size: 16px;
+          font-size: 14px;
           color: #8a8270;
           line-height: 1;
           flex-shrink: 0;
         }
         .vq-card-meta {
-          font-size: 12.5px;
+          font-size: 11.5px;
           color: var(--text-2);
-          margin-top: 4px;
-          line-height: 1.45;
+          margin-top: 2px;
+          line-height: 1.35;
           word-break: break-word;
         }
-        .vq-mobile-list { display: none; flex-direction: column; gap: 12px; }
+        .vq-card-tools {
+          gap: 5px;
+        }
+        .vq-card-tools .btn {
+          height: 26px !important;
+          min-height: 26px !important;
+          padding: 0 8px !important;
+          font-size: 11px !important;
+          box-shadow: none !important;
+        }
+        .vq-mobile-list { display: none; flex-direction: column; gap: 8px; }
         .vq-mobile-item {
           border: 1px solid var(--line);
-          border-radius: 8px;
-          padding: 12px;
+          border-radius: 7px;
+          padding: 8px 10px;
           background: var(--paper-dim);
         }
-        .vq-mobile-item h4 { margin: 0 0 8px; font-size: 14px; font-weight: 700; }
+        .vq-mobile-item h4 { margin: 0 0 6px; font-size: 13px; font-weight: 700; }
         .vq-mobile-grid {
           display: grid;
           grid-template-columns: 1fr 1fr;
-          gap: 8px 12px;
-          margin-bottom: 10px;
-          font-size: 12.5px;
+          gap: 6px 10px;
+          margin-bottom: 8px;
+          font-size: 12px;
         }
-        .vq-mobile-grid span { color: var(--text-3); display: block; font-size: 11px; margin-bottom: 2px; }
+        .vq-mobile-grid span { color: var(--text-3); display: block; font-size: 10.5px; margin-bottom: 1px; }
         .vq-mobile-grid strong { font-weight: 600; color: var(--ink); word-break: break-word; }
         @media (max-width: 1100px) {
           .vq-update input { width: 110px; min-width: 90px; }
-          .vq-table th, .vq-table td { padding: 7px 6px; font-size: 12px; }
+          .vq-table th, .vq-table td { padding: 6px 5px; font-size: 12px; }
           .vq-vendor-filter {
             margin-left: 0;
-            width: 100%;
-            height: auto;
-            flex-wrap: wrap;
+            height: 28px;
+            flex: 0 0 auto;
           }
-          .vq-vendor-filter select { flex: 1; max-width: none; min-width: 160px; }
-          .vq-filters .btn { flex: 0 1 auto; }
+          .vq-vendor-filter select { min-width: 120px; max-width: 160px; }
+          .vq-filters .btn { flex: 0 0 auto; }
         }
         @media (max-width: 900px) {
-          .vq-parties { grid-template-columns: 1fr; gap: 10px; margin: 8px 0; }
-          .vq-body { padding: 4px 12px 14px; }
-          .vq-card-head { padding: 12px; }
+          .vq-parties { grid-template-columns: 1fr; gap: 8px; margin: 6px 0; }
+          .vq-body { padding: 2px 10px 10px; }
+          .vq-card-head { padding: 8px 10px; }
           .vq-desktop-only { display: none !important; }
           .vq-mobile-list { display: flex; }
           .vq-flat { min-width: 0; }
           .vq-vendor-head { flex-wrap: wrap; align-items: center; }
           .vq-update-row { flex-direction: column; align-items: stretch; }
           .vq-update input, .vq-update .btn { width: 100%; max-width: none; }
-          .vq-list { gap: 14px; }
+          .vq-list { gap: 10px; }
         }
         @media (max-width: 680px) {
           .vq-card-top {
             flex-direction: column;
             align-items: stretch;
-            gap: 8px;
+            gap: 6px;
           }
-          .vq-card-top > div {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
+          .vq-card-tools {
             width: 100%;
+            flex-wrap: wrap;
           }
           .vq-card-top .btn { flex: 1 1 auto; justify-content: center; }
+          .vq-filters {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+          }
           .vq-filters .btn {
-            flex: 1 1 calc(50% - 4px);
-            min-width: 0;
+            flex: 0 0 auto;
             justify-content: center;
+          }
+          .vq-vendor-filter {
+            width: auto;
           }
         }
         @media (max-width: 480px) {
           .vq-mobile-grid { grid-template-columns: 1fr; }
-          .vq-filters .btn { flex: 1 1 100%; }
+          .vq-filters .btn { flex: 0 0 auto; }
+          .vq-card-head { padding: 7px 9px; }
+          .vq-card-title { font-size: 13px; }
+          .vq-card-meta { font-size: 11px; }
+          .vq-embed-head p { display: none; }
           .vq-modal-overlay { padding: 8px; align-items: flex-start; }
           .vq-modal {
             width: 100%;
@@ -2395,7 +2435,7 @@ export default function VendorQc({ embedded = false, jobType = null, onUpdated }
           />
         </div>
         {showTypeTabs && (
-          <div className="vq-filters" style={{ marginBottom: 10 }}>
+          <div className="vq-filters" style={{ marginBottom: 6 }}>
             {[
               ["all", "All"],
               ["powder_coating", "Powder Coating"],
@@ -3703,6 +3743,6 @@ export default function VendorQc({ embedded = false, jobType = null, onUpdated }
         </div>,
         document.body,
       )}
-    </>
+    </div>
   );
 }

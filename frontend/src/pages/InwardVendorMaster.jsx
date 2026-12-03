@@ -153,7 +153,7 @@ export default function InwardVendorMaster() {
   }
 
   return (
-    <div className="vm-page">
+    <div className="vm-page page-compact">
       <div className="pagehead">
         <div className="pagehead-text">
           <h2>Inward Vendor Master</h2>
@@ -269,9 +269,15 @@ export default function InwardVendorMaster() {
 
         <div className="tablewrap vm-tablewrap">
           <table className="vm-table vm-table--compact">
+            <colgroup>
+              <col className="vm-col-name" />
+              <col className="vm-col-address" />
+              <col className="vm-col-status" />
+              <col className="vm-col-actions" />
+            </colgroup>
             <thead>
               <tr>
-                <th>Name</th>
+                <th className="vm-name-col">Name</th>
                 <th>Address</th>
                 <th>Status</th>
                 <th className="vm-actions-col">Actions</th>
@@ -323,7 +329,7 @@ export default function InwardVendorMaster() {
                     <div className="vm-row-actions">
                       <button
                         type="button"
-                        className="btn btn-sm btn-ghost"
+                        className="vm-act"
                         onClick={() => startEdit(v)}
                       >
                         Edit
@@ -331,7 +337,7 @@ export default function InwardVendorMaster() {
                       {v.active === false ? (
                         <button
                           type="button"
-                          className="btn btn-sm btn-in"
+                          className="vm-act vm-act--solid"
                           onClick={() => handleReactivate(v)}
                           title="Activate"
                         >
@@ -340,7 +346,7 @@ export default function InwardVendorMaster() {
                       ) : (
                         <button
                           type="button"
-                          className="btn btn-sm btn-ghost"
+                          className="vm-act vm-act--muted"
                           onClick={() => handleDeactivate(v)}
                           title="Deactivate"
                         >
@@ -349,12 +355,20 @@ export default function InwardVendorMaster() {
                       )}
                       <button
                         type="button"
-                        className="btn-del btn-sm"
+                        className="vm-act vm-act--icon"
                         onClick={() => handleHardDelete(v)}
                         title="Delete vendor"
                         aria-label="Delete vendor"
                       >
-                        🗑
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path
+                            d="M9 3h6m-8 4h10m-1.5 0-.7 12.1a1.5 1.5 0 0 1-1.5 1.4H9.7a1.5 1.5 0 0 1-1.5-1.4L7.5 7M10 11v6m4-6v6"
+                            stroke="currentColor"
+                            strokeWidth="1.8"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
                       </button>
                     </div>
                   </td>

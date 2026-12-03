@@ -502,9 +502,10 @@ function SearchSelect({ options, value, onChange, placeholder }) {
         placeholder={placeholder || '— Search —'}
         autoComplete="off"
         style={{
-          width: '100%', padding: '6px 10px', fontSize: 13,
-          border: '1.5px solid var(--line)', borderRadius: 'var(--radius)',
+          width: '100%', height: 26, minHeight: 26, padding: '2px 6px', fontSize: 11.5,
+          border: '1px solid var(--line)', borderRadius: 5,
           fontFamily: 'Poppins, sans-serif', background: '#fff', color: 'var(--ink)',
+          boxSizing: 'border-box', lineHeight: 1.2,
         }}
       />
       {open && createPortal(
@@ -1078,55 +1079,248 @@ export default function PurchaseRequest() {
   }, [materialQ, visible.length, statusFilter]);
 
   return (
-    <>
+    <div className="pr-page page-compact">
       {/* Responsive layout overrides — scoped to this page */}
       <style>{`
+        .pr-page .pagehead { margin-bottom: 12px; }
+        .pr-page .card {
+          padding: 12px 14px;
+          margin-bottom: 12px;
+        }
+        .pr-page .card h3 {
+          margin: 0 0 10px;
+          font-size: 11px;
+          letter-spacing: 0.08em;
+        }
         .pr-formgrid {
           display: grid;
           grid-template-columns: repeat(3, 1fr);
-          gap: 10px 14px;
+          gap: 8px 10px;
         }
-        .pr-formgrid .field { min-width: 0; }
+        .pr-formgrid .field { min-width: 0; gap: 4px; }
+        .pr-formgrid .field label {
+          font-size: 11px;
+          margin-bottom: 0;
+        }
         .pr-formgrid .field input,
         .pr-formgrid .field select {
           width: 100%;
           box-sizing: border-box;
+          height: 32px;
+          min-height: 32px;
+          padding: 4px 8px;
+          font-size: 13px;
         }
 
-        .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .pr-page .tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .pr-page .itemtable { margin-top: 8px !important; }
+        .pr-page .itemtable th,
+        .pr-page .itemtable td {
+          padding: 4px 6px !important;
+          font-size: 11px !important;
+          line-height: 1.25 !important;
+          vertical-align: middle;
+        }
+        .pr-page .itemtable thead th {
+          padding: 5px 6px !important;
+          font-size: 9px !important;
+        }
+        .pr-page .itemtable input,
+        .pr-page .itemtable select {
+          height: 26px !important;
+          min-height: 26px !important;
+          max-height: 26px !important;
+          padding: 2px 6px !important;
+          font-size: 11.5px !important;
+          box-sizing: border-box;
+          border-radius: 5px !important;
+        }
+        .pr-page .itemtable .btn-sm,
+        .pr-page .itemtable .btn-del {
+          height: 24px !important;
+          min-height: 24px !important;
+          padding: 0 6px !important;
+          font-size: 11px !important;
+        }
 
-        .actionrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+        .pr-page .actionrow {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 8px;
+          margin-top: 8px !important;
+        }
+        .pr-page .actionrow .btn {
+          height: 32px;
+          min-height: 32px;
+          padding: 0 12px;
+          font-size: 12.5px;
+        }
+        .pr-page .pr-form-actions {
+          margin-top: 10px !important;
+          padding-top: 10px;
+          border-top: 1px solid var(--line);
+        }
+
+        .pr-list-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-bottom: 8px;
+        }
+        .pr-status-tabs {
+          margin-top: 0;
+          margin-bottom: 10px;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        .pr-status-tabs-inner {
+          display: flex;
+          gap: 5px;
+          flex-wrap: nowrap;
+          padding-bottom: 2px;
+        }
+        .pr-status-tabs .btn {
+          flex-shrink: 0;
+          height: 28px;
+          min-height: 28px;
+          padding: 0 10px;
+          font-size: 11.5px;
+        }
+        .pr-list-search {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          align-items: flex-end;
+          margin-bottom: 10px;
+        }
+        .pr-list-search label {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          min-width: 220px;
+          flex: 1 1 220px;
+        }
+        .pr-list-search label > span {
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: var(--text-3);
+        }
+        .pr-list-search input {
+          height: 32px !important;
+          padding: 4px 10px !important;
+          border: 1px solid var(--line);
+          border-radius: 6px;
+          font-size: 13px !important;
+          font-family: inherit;
+          box-sizing: border-box;
+          width: 100%;
+        }
 
         .partial-badge {
-          display: inline-block;
-          font-size: 11px;
+          display: inline-flex;
+          align-items: center;
+          font-size: 10.5px;
           font-weight: 600;
-          padding: 2px 7px;
+          padding: 1px 6px;
           border-radius: 999px;
           background: var(--amber, #fef3c7);
           color: #92400e;
           margin-left: 6px;
           white-space: nowrap;
         }
+        .pr-status-cell {
+          min-width: 150px;
+          white-space: nowrap;
+        }
+        .pr-status-cell .tag {
+          white-space: nowrap;
+        }
+        .pr-act-cell {
+          min-width: 140px;
+          white-space: nowrap;
+          text-align: left !important;
+          vertical-align: middle;
+        }
+        .pr-act-row {
+          display: inline-flex;
+          flex-wrap: nowrap;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 5px;
+        }
+        .pr-act-cell .btn,
+        .pr-act-cell .btn-del {
+          padding: 0 8px;
+          font-size: 11px;
+          min-height: 26px;
+          height: 26px;
+          white-space: nowrap;
+          justify-content: center;
+        }
+        .pr-act-cell .btn-in {
+          min-width: 78px;
+        }
+        .pr-page table {
+          min-width: 980px;
+          font-size: 11.5px;
+        }
+        .pr-page .card-wide .tablewrap th,
+        .pr-page .card-wide .tablewrap td,
+        .pr-page .tablewrap th,
+        .pr-page .tablewrap td {
+          padding: 5px 7px !important;
+          font-size: 11.5px !important;
+          line-height: 1.3 !important;
+          vertical-align: middle;
+        }
+        .pr-page .card-wide .tablewrap thead th,
+        .pr-page .tablewrap thead th {
+          padding: 5px 6px !important;
+          font-size: 9px !important;
+          letter-spacing: 0.04em;
+        }
+        .pr-page .card-wide .tablewrap td.mono,
+        .pr-page .tablewrap td.mono {
+          font-size: 11px !important;
+        }
+        .pr-page .card-wide .tablewrap .tag,
+        .pr-page .tablewrap .tag {
+          font-size: 10px;
+          padding: 1px 6px;
+          line-height: 1.3;
+        }
+        .pr-page .th-filter-btn,
+        .pr-page .tablewrap button.th-filter,
+        .pr-page .tablewrap th button {
+          font-size: 9px !important;
+          padding: 0 !important;
+          gap: 2px;
+          line-height: 1.2;
+        }
 
         .prefill-banner {
           display: flex;
           align-items: center;
           justify-content: space-between;
-          gap: 10px;
+          gap: 8px;
           background: var(--teal-light);
           color: var(--teal-dark);
-          border-radius: 8px;
-          padding: 9px 14px;
-          font-size: 12.5px;
-          margin-bottom: 14px;
+          border-radius: 6px;
+          padding: 7px 10px;
+          font-size: 12px;
+          margin-bottom: 10px;
         }
         .prefill-banner button {
           background: none;
           border: none;
           cursor: pointer;
           color: var(--teal-dark);
-          font-size: 13px;
+          font-size: 12px;
           line-height: 1;
           flex-shrink: 0;
         }
@@ -1135,18 +1329,100 @@ export default function PurchaseRequest() {
           .pr-formgrid { grid-template-columns: 1fr 1fr; }
         }
 
-        @media (max-width: 600px) {
-          .pagehead { flex-direction: column; align-items: flex-start; gap: 8px; }
-          .card { padding: 12px; }
-          .itemtable table { min-width: 1150px; }
-          .actionrow { flex-direction: column; align-items: stretch; }
-          .actionrow .btn { width: 100%; }
-          .pr-formgrid { grid-template-columns: 1fr; }
+        @media (max-width: 720px) {
+          .pr-page .pagehead {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+            margin-bottom: 8px;
+          }
+          .pr-page .pagehead-text p { display: none; }
+          .pr-page .pagehead h2 { font-size: 15px; }
+          .pr-page .card {
+            padding: 10px;
+            margin-bottom: 10px;
+          }
+          .pr-page .card h3 {
+            margin: 0 0 8px;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+          }
+          .pr-formgrid {
+            grid-template-columns: 1fr;
+            gap: 8px;
+          }
+          .pr-formgrid .field label { font-size: 10.5px; }
+          .pr-formgrid .field input,
+          .pr-formgrid .field select {
+            height: 30px;
+            min-height: 30px;
+            font-size: 12.5px;
+          }
+          .pr-page .itemtable table { min-width: 980px; }
+          .pr-page .itemtable th,
+          .pr-page .itemtable td {
+            padding: 3px 5px !important;
+            font-size: 10.5px !important;
+          }
+          .pr-page .itemtable input,
+          .pr-page .itemtable select {
+            height: 24px !important;
+            min-height: 24px !important;
+            max-height: 24px !important;
+            font-size: 11px !important;
+            padding: 1px 5px !important;
+          }
+          .pr-page .card-wide .tablewrap th,
+          .pr-page .card-wide .tablewrap td,
+          .pr-page .tablewrap th,
+          .pr-page .tablewrap td {
+            padding: 4px 6px !important;
+            font-size: 11px !important;
+          }
+          .pr-page .card-wide .tablewrap thead th,
+          .pr-page .tablewrap thead th {
+            padding: 4px 5px !important;
+            font-size: 8.5px !important;
+          }
+          .pr-page .actionrow {
+            flex-direction: row;
+            flex-wrap: wrap;
+            gap: 6px;
+          }
+          .pr-page .actionrow .btn {
+            flex: 1 1 auto;
+            width: auto;
+            min-width: 0;
+            justify-content: center;
+            height: 30px;
+            min-height: 30px;
+            font-size: 12px;
+            padding: 0 10px;
+          }
+          .pr-page .pr-form-actions .btn-in {
+            flex: 1 1 100%;
+          }
+          .pr-status-tabs .btn {
+            height: 26px;
+            min-height: 26px;
+            padding: 0 8px;
+            font-size: 11px;
+          }
+          .pr-list-search input {
+            height: 30px !important;
+            font-size: 12.5px !important;
+          }
+          .pr-act-cell .btn,
+          .pr-act-cell .btn-del {
+            min-height: 26px;
+            height: 26px;
+            padding: 0 7px;
+            font-size: 10.5px;
+          }
         }
 
         @media (max-width: 420px) {
-          .card h3 { font-size: 15px; }
-          .pagehead-text h2 { font-size: 18px; }
+          .pr-page .pagehead-text h2 { font-size: 14px; }
         }
       `}</style>
 
@@ -1205,20 +1481,20 @@ export default function PurchaseRequest() {
               </div>
             </div>
 
-            <div className="tablewrap itemtable" style={{ marginTop: 16 }}>
+            <div className="tablewrap itemtable">
               <table>
                 <thead>
                   <tr>
-                    <th style={{ minWidth: 220 }}>Material</th>
-                    <th style={{ minWidth: 160 }}>Type</th>
-                    <th style={{ minWidth: 180 }}>Code</th>
-                    <th style={{ minWidth: 180 }}>Category</th>
-                    <th style={{ width: 100 }}>Qty</th>
-                    <th>UOM</th>
-                    <th style={{ minWidth: 160 }}>Expected Delivery Date</th>
-                    <th style={{ minWidth: 160 }}>Project Name</th>
-                    <th style={{ minWidth: 160 }}>Item remarks</th>
-                    <th style={{ minWidth: 100 }}></th>
+                    <th style={{ minWidth: 160 }}>Material</th>
+                    <th style={{ minWidth: 110 }}>Type</th>
+                    <th style={{ minWidth: 120 }}>Code</th>
+                    <th style={{ minWidth: 120 }}>Category</th>
+                    <th style={{ width: 72 }}>Qty</th>
+                    <th style={{ width: 56 }}>UOM</th>
+                    <th style={{ minWidth: 120 }}>Expected Delivery Date</th>
+                    <th style={{ minWidth: 120 }}>Project Name</th>
+                    <th style={{ minWidth: 110 }}>Item remarks</th>
+                    <th style={{ minWidth: 80 }}></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1395,17 +1671,17 @@ export default function PurchaseRequest() {
             </div>
 
             <div className="actionrow">
-              <button type="button" className="btn btn-ghost" onClick={addItemRow}>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={addItemRow}>
                 + Add item
               </button>
             </div>
 
-            <div className="actionrow" style={{ marginTop: 16 }}>
-              <button className="btn btn-in" type="submit" disabled={loading}>
+            <div className="actionrow pr-form-actions">
+              <button className="btn btn-in btn-sm" type="submit" disabled={loading}>
                 {loading ? "Saving…" : editingId ? "Update request" : "Submit request"}
               </button>
               {editingId && (
-                <button type="button" className="btn btn-ghost" onClick={resetForm}>
+                <button type="button" className="btn btn-ghost btn-sm" onClick={resetForm}>
                   Cancel edit
                 </button>
               )}
@@ -1418,16 +1694,7 @@ export default function PurchaseRequest() {
       )}
 
       <div className="card card-wide">
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 10,
-            marginBottom: 12,
-          }}
-        >
+        <div className="pr-list-head">
           <h3 style={{ margin: 0 }}>
             {canReview ? "All requests" : "My requests"}{" "}
             <span className="pill-count">{visible.length}</span>
@@ -1443,14 +1710,13 @@ export default function PurchaseRequest() {
           )}
         </div>
 
-        <div style={{ marginTop: -2, marginBottom: 14, overflowX: "auto", WebkitOverflowScrolling: "touch" }}>
-          <div style={{ display: "flex", gap: 6, flexWrap: "nowrap", paddingBottom: 2 }}>
+        <div className="pr-status-tabs">
+          <div className="pr-status-tabs-inner">
             {STATUS_TABS.map((s) => (
               <button
                 key={s} type="button"
                 className={`btn btn-sm ${statusFilter === s ? "btn-in" : "btn-ghost"}`}
                 onClick={() => setStatusFilter(s)}
-                style={{ flexShrink: 0 }}
               >
                 {s === "all" ? "All" : STATUS_LABEL[s]}
               </button>
@@ -1458,59 +1724,23 @@ export default function PurchaseRequest() {
           </div>
         </div>
 
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 10,
-            alignItems: "flex-end",
-            marginBottom: 14,
-          }}
-        >
-          <label
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              gap: 6,
-              minWidth: 260,
-              flex: "1 1 260px",
-            }}
-          >
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: "0.04em",
-                textTransform: "uppercase",
-                color: "var(--text-3)",
-              }}
-            >
-              Search material
-            </span>
+        <div className="pr-list-search">
+          <label>
+            <span>Search material</span>
             <input
               value={materialSearch}
               onChange={(e) => setMaterialSearch(e.target.value)}
               placeholder="Material name — see if ordered on each PR…"
-              style={{
-                height: 40,
-                padding: "8px 12px",
-                border: "1px solid var(--line)",
-                borderRadius: 8,
-                fontSize: 13.5,
-                fontFamily: "inherit",
-                boxSizing: "border-box",
-                width: "100%",
-              }}
             />
           </label>
           {materialQ && (
             <p
               style={{
                 margin: 0,
-                fontSize: 12.5,
+                fontSize: 11.5,
                 color: "var(--text-3)",
                 flex: "1 1 200px",
-                lineHeight: 1.4,
+                lineHeight: 1.35,
               }}
             >
               Showing PRs that include this material, with order status per request.
@@ -1628,9 +1858,9 @@ export default function PurchaseRequest() {
                       <td>{pr.requestFrom || <span style={{ color: "var(--text-3)" }}>—</span>}</td>
                       <td>{pr.requestedByName}</td>
                       <td>{pr.items.length}</td>
-                      <td>
+                      <td className="pr-status-cell">
                         <span className={`tag ${pr.status}`}>{STATUS_LABEL[pr.status]}</span>
-                        {isPartial && <span className="partial-badge">Partially Ordered</span>}
+                        {isPartial && <span className="partial-badge">Partial</span>}
                       </td>
                       {materialQ && (
                         <td onClick={(e) => e.stopPropagation()}>
@@ -1682,22 +1912,38 @@ export default function PurchaseRequest() {
                           )}
                         </td>
                       )}
-                      <td onClick={(e) => e.stopPropagation()}>
-                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      <td className="pr-act-cell" onClick={(e) => e.stopPropagation()}>
+                        <div className="pr-act-row">
+                          {/* Primary actions first so they share the same left edge */}
+                          {canReview && pr.status === "pending" && (
+                            <button className="btn btn-sm btn-in" onClick={() => handleApprove(pr)}>Approve</button>
+                          )}
+                          {canPendingCreatePO && prNeedsCreatePO(pr) && (
+                            <button
+                              className="btn btn-sm btn-in"
+                              onClick={() => navigate("/purchase-orders")}
+                              title="Pending Create PO"
+                            >
+                              Create PO
+                            </button>
+                          )}
+                          {canPendingInward && pr.status === "ordered" && (
+                            <button
+                              className="btn btn-sm btn-in"
+                              onClick={() => goToInward(pr)}
+                              title="Pending Inward Entry"
+                            >
+                              Receive
+                            </button>
+                          )}
+                          {canReview && pr.status === "pending" && (
+                            <button className="btn-del btn-sm" onClick={() => handleReject(pr)}>Reject</button>
+                          )}
                           {pr.status === "pending" && canEditThis && (
                             <>
                               <button className="btn btn-sm btn-ghost" onClick={() => startEdit(pr)}>Edit</button>
                               <button className="btn-del btn-sm" onClick={() => handleCancel(pr)}>Cancel</button>
                             </>
-                          )}
-                          {canReview && pr.status === "pending" && (
-                            <>
-                              <button className="btn btn-sm btn-in" onClick={() => handleApprove(pr)}>Approve</button>
-                              <button className="btn-del btn-sm" onClick={() => handleReject(pr)}>Reject</button>
-                            </>
-                          )}
-                          {canPendingCreatePO && prNeedsCreatePO(pr) && (
-                            <button className="btn btn-sm btn-in" onClick={() => navigate("/purchase-orders")}>Pending Create PO</button>
                           )}
                           {canDeleteApproved && pr.status === "approved" && (
                             <button
@@ -1709,9 +1955,6 @@ export default function PurchaseRequest() {
                             >
                               🗑
                             </button>
-                          )}
-                          {canPendingInward && pr.status === "ordered" && (
-                            <button className="btn btn-sm btn-in" onClick={() => goToInward(pr)}>Pending Inward Entry</button>
                           )}
                         </div>
                       </td>
@@ -1899,6 +2142,6 @@ export default function PurchaseRequest() {
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

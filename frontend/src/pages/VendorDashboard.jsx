@@ -371,7 +371,7 @@ export default function VendorDashboard() {
   }
 
   return (
-    <div className={`vdash${leaving ? " is-leaving" : ""}`}>
+    <div className={`vdash page-compact${leaving ? " is-leaving" : ""}`}>
       <style>{`
         .vdash {
           animation: vdashIn 0.28s ease;

@@ -4958,7 +4958,7 @@ export default function JobOrder({ jobType = "powder_coating" }) {
   }
 
   return (
-    <div className="jo-page">
+    <div className="jo-page page-compact">
       <style>{`
        @media print {
   .no-print { display: none !important; }
@@ -5386,8 +5386,20 @@ export default function JobOrder({ jobType = "powder_coating" }) {
         }
         .jo-status-filters {
           display: flex;
-          gap: 6px;
-          flex-wrap: wrap;
+          gap: 5px;
+          flex-wrap: nowrap;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          padding-bottom: 2px;
+        }
+        .jo-status-filters .btn {
+          height: 28px !important;
+          min-height: 28px !important;
+          padding: 0 10px !important;
+          font-size: 11.5px !important;
+          flex: 0 0 auto;
+          white-space: nowrap;
+          box-shadow: none !important;
         }
         .jo-th-filter {
           display: inline-flex;
@@ -5583,13 +5595,13 @@ export default function JobOrder({ jobType = "powder_coating" }) {
         .jo-orders-mobile {
           display: none;
           flex-direction: column;
-          gap: 10px;
+          gap: 6px;
           overflow: visible;
         }
         .jo-order-card {
           position: relative;
           border: 1px solid var(--line);
-          border-radius: 10px;
+          border-radius: 8px;
           background: #fff;
           /* visible so ⋮ menu is not clipped under the card edge */
           overflow: visible;
@@ -5602,8 +5614,8 @@ export default function JobOrder({ jobType = "powder_coating" }) {
           text-align: left;
           background: #fff;
           border: none;
-          border-radius: 10px 10px 0 0;
-          padding: 12px 14px;
+          border-radius: 8px 8px 0 0;
+          padding: 8px 10px;
           cursor: pointer;
           font-family: inherit;
           color: inherit;
@@ -5613,22 +5625,22 @@ export default function JobOrder({ jobType = "powder_coating" }) {
           display: flex;
           justify-content: space-between;
           align-items: flex-start;
-          gap: 8px;
-          margin-bottom: 6px;
+          gap: 6px;
+          margin-bottom: 3px;
         }
-        .jo-order-card-title strong { font-size: 15px; font-weight: 700; }
+        .jo-order-card-title strong { font-size: 13.5px; font-weight: 700; }
         .jo-order-card-meta {
-          font-size: 12px;
+          font-size: 11.5px;
           color: var(--text-2);
-          line-height: 1.4;
+          line-height: 1.35;
         }
         .jo-order-card-actions {
           position: relative;
           display: flex;
           flex-wrap: nowrap;
           align-items: center;
-          gap: 6px;
-          padding: 0 12px 12px;
+          gap: 5px;
+          padding: 0 10px 8px;
           overflow: visible;
           z-index: 2;
         }
@@ -5636,12 +5648,13 @@ export default function JobOrder({ jobType = "powder_coating" }) {
           width: 100%;
         }
         .jo-order-card-actions .jo-order-actions > .btn {
-          height: 32px;
-          padding: 0 10px;
-          font-size: 12px;
+          height: 28px;
+          padding: 0 8px;
+          font-size: 11.5px;
           flex: 1 1 auto;
           justify-content: center;
           box-sizing: border-box;
+          box-shadow: none;
         }
         /* Open menu upward on tablet/mobile cards so it isn't cut by the next card */
         .jo-order-card-actions .jo-more-menu {
@@ -5651,10 +5664,10 @@ export default function JobOrder({ jobType = "powder_coating" }) {
           z-index: 60;
         }
         .jo-order-card-detail {
-          padding: 0 12px 12px;
+          padding: 0 10px 8px;
           border-top: 1px solid var(--line);
           background: #fff;
-          border-radius: 0 0 10px 10px;
+          border-radius: 0 0 8px 8px;
         }
 
         /* ── Modals ─────────────────────────────────────────────────────── */
@@ -5852,8 +5865,7 @@ export default function JobOrder({ jobType = "powder_coating" }) {
         @media (max-width: 900px) {
           .jo-status-filters { width: 100%; }
           .jo-status-filters .btn {
-            flex: 1 1 calc(50% - 3px);
-            min-width: 0;
+            flex: 0 0 auto;
             justify-content: center;
           }
           .jo-orders-desktop { display: none !important; }
@@ -5911,7 +5923,7 @@ export default function JobOrder({ jobType = "powder_coating" }) {
             border-radius: 0;
           }
           .jo-meta-grid { grid-template-columns: 1fr; }
-          .jo-status-filters .btn { flex: 1 1 100%; }
+          .jo-status-filters .btn { flex: 0 0 auto; }
           .jo-items-toolbar {
             flex-direction: column;
             align-items: stretch;
@@ -5919,6 +5931,54 @@ export default function JobOrder({ jobType = "powder_coating" }) {
           .jo-items-toolbar button { width: 100%; justify-content: center; }
           .jo-order-card-actions .jo-order-actions > .btn:not(.jo-more-btn) {
             flex: 1 1 auto;
+          }
+        }
+        .jo-head-actions {
+          display: flex;
+          gap: 6px;
+          flex-wrap: wrap;
+          align-items: center;
+        }
+        .jo-head-actions .btn {
+          height: 30px !important;
+          min-height: 30px !important;
+          padding: 0 10px !important;
+          font-size: 12px !important;
+          box-shadow: none !important;
+        }
+        .jo-page .pagehead {
+          margin-bottom: 10px;
+        }
+        .jo-page .pagehead h2 {
+          margin: 0;
+          font-size: 18px;
+        }
+        .jo-page .pagehead-text p {
+          margin: 3px 0 0;
+          font-size: 12.5px;
+        }
+        @media (max-width: 720px) {
+          .jo-page .pagehead {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+            margin-bottom: 8px;
+          }
+          .jo-page .pagehead h2 { font-size: 15px; }
+          .jo-page .pagehead-text p { display: none; }
+          .jo-head-actions {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+          }
+          .jo-head-actions .btn {
+            width: 100%;
+            justify-content: center;
+            height: 28px !important;
+            min-height: 28px !important;
+            padding: 0 8px !important;
+            font-size: 11px !important;
           }
         }
       `}</style>
@@ -5970,18 +6030,18 @@ export default function JobOrder({ jobType = "powder_coating" }) {
           <h2>{meta.label}</h2>
           <p>Track challans sent for work and received back.</p>
         </div>
-        <div className="no-print" style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div className="jo-head-actions no-print">
           {canRenameNames && (
             <button
               type="button"
-              className="btn btn-ghost"
+              className="btn btn-ghost btn-sm"
               onClick={() => setRenameOpen(true)}
             >
-              Fix duplicate names
+              Fix names
             </button>
           )}
           {!showForm && canCreate && (
-            <button className="btn btn-in" onClick={() => setShowForm(true)}>
+            <button type="button" className="btn btn-in btn-sm" onClick={() => setShowForm(true)}>
               {meta.newButton}
             </button>
           )}

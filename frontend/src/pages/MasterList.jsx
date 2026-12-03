@@ -319,7 +319,270 @@ const categoryOptions = useMemo(
   }
 
   return (
-    <>
+    <div className="ml-page page-compact">
+      <style>{`
+        .ml-page.page-compact {
+          --input-h: 28px;
+        }
+        .ml-page .pagehead {
+          margin-bottom: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+        }
+        .ml-page .pagehead-text p { display: none; }
+        .ml-page .pagehead h2 {
+          font-size: 15px !important;
+          margin: 0;
+        }
+        .ml-page .pagehead .btn {
+          height: 28px !important;
+          min-height: 28px !important;
+          padding: 0 10px !important;
+          font-size: 11px !important;
+          width: auto !important;
+          flex-shrink: 0;
+        }
+        .ml-page .card {
+          padding: 8px 10px !important;
+          margin-bottom: 8px !important;
+        }
+        .ml-page .card h3 {
+          margin: 0 0 6px !important;
+          font-size: 10px !important;
+          letter-spacing: 0.08em;
+        }
+        .ml-page .formgrid {
+          display: grid !important;
+          grid-template-columns: 1fr 1fr !important;
+          gap: 6px 8px !important;
+        }
+        .ml-page .formgrid .field.full {
+          grid-column: 1 / -1;
+        }
+        .ml-page .field {
+          gap: 2px !important;
+        }
+        .ml-page .field label {
+          font-size: 10px !important;
+          margin: 0 !important;
+        }
+        .ml-page .field input,
+        .ml-page .field select,
+        .ml-page.page-compact .field input,
+        .ml-page.page-compact .field select {
+          height: 28px !important;
+          min-height: 28px !important;
+          max-height: 28px !important;
+          padding: 2px 8px !important;
+          font-size: 12px !important;
+          box-sizing: border-box !important;
+          border-radius: 6px !important;
+        }
+        .ml-page .uploadbox {
+          padding: 6px 8px !important;
+          border-width: 1px !important;
+          border-radius: 6px !important;
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 4px;
+        }
+        .ml-page .uploadbox label {
+          width: 100% !important;
+          justify-content: center !important;
+          padding: 0 10px !important;
+          height: 28px !important;
+          min-height: 28px !important;
+          max-height: 28px !important;
+          font-size: 11.5px !important;
+          box-shadow: none !important;
+          transform: none !important;
+          gap: 5px !important;
+          border-radius: 6px !important;
+          line-height: 1 !important;
+        }
+        .ml-page .uploadbox label svg {
+          width: 12px;
+          height: 12px;
+        }
+        .ml-page .uploadbox .hint {
+          display: none !important;
+        }
+        .ml-page .actionrow {
+          display: flex !important;
+          flex-direction: row !important;
+          flex-wrap: wrap !important;
+          align-items: center !important;
+          gap: 6px !important;
+          margin-top: 8px !important;
+        }
+        .ml-page .actionrow .btn {
+          width: auto !important;
+          height: 28px !important;
+          min-height: 28px !important;
+          padding: 0 12px !important;
+          font-size: 11.5px !important;
+        }
+        .ml-page .ml-list-head {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 6px;
+          flex-wrap: wrap;
+          margin-bottom: 6px;
+        }
+        .ml-page .ml-list-head .btn {
+          height: 28px !important;
+          min-height: 28px !important;
+          padding: 0 10px !important;
+          font-size: 11px !important;
+        }
+        .ml-page .searchbar {
+          display: flex !important;
+          flex-direction: column !important;
+          gap: 5px !important;
+          margin-bottom: 6px !important;
+        }
+        .ml-page .searchbar input,
+        .ml-page.page-compact .searchbar input {
+          width: 100% !important;
+          height: 28px !important;
+          min-height: 28px !important;
+          padding: 2px 10px !important;
+          font-size: 12px !important;
+          box-sizing: border-box !important;
+        }
+        .ml-page .ml-status {
+          display: inline-flex;
+          align-items: center;
+          padding: 1px 6px;
+          border-radius: 999px;
+          font-size: 10px;
+          font-weight: 700;
+          line-height: 1.2;
+          white-space: nowrap;
+        }
+        .ml-page .ml-status.on {
+          background: #e6f6ed;
+          color: #1b7a45;
+        }
+        .ml-page .ml-status.off {
+          background: #f3f0ea;
+          color: #8a8270;
+        }
+        .ml-page .ml-row-actions {
+          display: inline-flex;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 4px;
+          white-space: nowrap;
+        }
+        .ml-page .ml-row-actions .btn,
+        .ml-page .ml-row-actions .btn-del {
+          padding: 0 6px !important;
+          font-size: 10.5px !important;
+          height: 22px !important;
+          min-height: 22px !important;
+          line-height: 1 !important;
+        }
+        .ml-page .ml-row-actions .btn-del {
+          min-width: 24px;
+        }
+        .ml-page th.ml-status-col,
+        .ml-page td.ml-status-col {
+          min-width: 68px;
+          white-space: nowrap !important;
+        }
+        .ml-page td.ml-act-col {
+          min-width: 110px;
+          white-space: nowrap !important;
+          text-align: left !important;
+        }
+        .ml-page .tablewrap {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        .ml-page .tablewrap table {
+          min-width: 720px;
+          table-layout: auto;
+        }
+        .ml-page .tablewrap th,
+        .ml-page .tablewrap td {
+          padding: 3px 6px !important;
+          font-size: 11px !important;
+          line-height: 1.2 !important;
+          vertical-align: middle !important;
+        }
+        .ml-page .tablewrap thead th {
+          padding: 4px 6px !important;
+          font-size: 8.5px !important;
+        }
+        .ml-page .tablewrap td.mono,
+        .ml-page .tablewrap td.ml-type,
+        .ml-page .tablewrap td.ml-code,
+        .ml-page .tablewrap td.ml-uom,
+        .ml-page .tablewrap td.ml-cat {
+          white-space: nowrap !important;
+          overflow-wrap: normal !important;
+          word-break: normal !important;
+        }
+        .ml-page .tablewrap td.ml-name {
+          white-space: nowrap !important;
+          max-width: 180px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+        .ml-page .ml-filter-btns {
+          display: grid !important;
+          grid-template-columns: repeat(3, 1fr) !important;
+          gap: 4px !important;
+          width: 100%;
+        }
+        .ml-page .ml-filter-btns .btn {
+          width: 100% !important;
+          justify-content: center !important;
+          padding: 0 4px !important;
+          font-size: 10.5px !important;
+          height: 26px !important;
+          min-height: 26px !important;
+          white-space: nowrap;
+        }
+        @media (min-width: 721px) {
+          .ml-page .formgrid {
+            grid-template-columns: repeat(3, 1fr) !important;
+          }
+          .ml-page .searchbar {
+            flex-direction: row !important;
+            align-items: center !important;
+          }
+          .ml-page .searchbar input {
+            flex: 1 1 200px !important;
+            width: auto !important;
+          }
+          .ml-page .ml-filter-btns {
+            display: flex !important;
+            width: auto;
+            grid-template-columns: none !important;
+          }
+          .ml-page .ml-filter-btns .btn {
+            width: auto !important;
+            padding: 0 10px !important;
+            height: 28px !important;
+            min-height: 28px !important;
+            font-size: 11px !important;
+          }
+          .ml-page .pagehead-text p {
+            display: block;
+            font-size: 12.5px;
+            margin: 2px 0 0;
+          }
+          .ml-page .pagehead h2 {
+            font-size: 18px !important;
+          }
+        }
+      `}</style>
       <div className="pagehead">
         <div className="pagehead-text">
           <h2>Item Material</h2>
@@ -331,7 +594,7 @@ const categoryOptions = useMemo(
         {canFixPastNames && (
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn btn-ghost btn-sm"
             onClick={() => setRenameOpen(true)}
           >
             Fix past names
@@ -362,8 +625,8 @@ const categoryOptions = useMemo(
             <div className="uploadbox">
               <label htmlFor="masterfile">
                 <svg
-                  width="15"
-                  height="15"
+                  width="12"
+                  height="12"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -373,7 +636,7 @@ const categoryOptions = useMemo(
                   <polyline points="17 8 12 3 7 8" />
                   <line x1="12" y1="3" x2="12" y2="15" />
                 </svg>
-                Choose file (.xlsx, .xls, .csv)
+                Choose sheet
               </label>
               <input
                 type="file"
@@ -497,13 +760,13 @@ const categoryOptions = useMemo(
                 </div>
               </div>
               <div className="actionrow">
-                <button className="btn btn-in" type="submit">
-                  {editingId ? "Update material" : "Add to master list"}
+                <button className="btn btn-in btn-sm" type="submit">
+                  {editingId ? "Update" : "Add material"}
                 </button>
                 {editingId && (
                   <button
                     type="button"
-                    className="btn btn-ghost"
+                    className="btn btn-ghost btn-sm"
                     onClick={handleCancelEdit}
                   >
                     Cancel
@@ -520,22 +783,13 @@ const categoryOptions = useMemo(
 
       {/* Table */}
       <div className="card card-wide">
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: 12,
-            flexWrap: "wrap",
-            marginBottom: 4,
-          }}
-        >
+        <div className="ml-list-head">
           <h3 style={{ margin: 0 }}>
             Materials <span className="pill-count">{list.length || 0}</span>
             {msg.text && (
               <span
                 className={`msg ${msg.ok ? "ok" : "err"}`}
-                style={{ marginLeft: 12, fontSize: 13, fontWeight: 400 }}
+                style={{ marginLeft: 8, fontSize: 12, fontWeight: 400 }}
               >
                 {msg.text}
               </span>
@@ -551,17 +805,13 @@ const categoryOptions = useMemo(
             Download Excel
           </button>
         </div>
-        <div
-          className="searchbar"
-          style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}
-        >
+        <div className="searchbar">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name or code…"
-            style={{ flex: "1 1 220px" }}
           />
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <div className="ml-filter-btns">
             {[
               { key: "all", label: `All (${list.length})` },
               { key: "active", label: `Active (${activeCount})` },
@@ -578,14 +828,7 @@ const categoryOptions = useMemo(
             ))}
           </div>
         </div>
-        <div
-          className="tablewrap"
-          style={{
-            overflowX: "auto",
-            overflowY: "auto",
-            maxHeight: "70vh",
-          }}
-        >
+        <div className="tablewrap" style={{ maxHeight: "70vh", overflowY: "auto" }}>
           <table>
             <thead
               style={{
@@ -602,8 +845,8 @@ const categoryOptions = useMemo(
                 <th>Category</th>
                 <th>UOM</th>
                 <th className="num">Minimum stock</th>
-                <th>Status</th>
-                {!isViewerOnly && <th></th>}
+                <th className="ml-status-col">Status</th>
+                {!isViewerOnly && <th className="ml-act-col"></th>}
               </tr>
             </thead>
             <tbody>
@@ -619,11 +862,11 @@ const categoryOptions = useMemo(
                     ...(!active ? { opacity: 0.72 } : {}),
                   }}
                 >
-                  <td style={{ fontWeight: 500 }}>{m.name}</td>
-                  <td>{m.type}</td>
-                  <td className="mono">{m.code}</td>
-                  <td>{m.category}</td>
-                  <td>{m.uom}</td>
+                  <td className="ml-name" style={{ fontWeight: 500 }} title={m.name}>{m.name}</td>
+                  <td className="ml-type" title={m.type}>{m.type}</td>
+                  <td className="mono ml-code">{m.code}</td>
+                  <td className="ml-cat" title={m.category}>{m.category}</td>
+                  <td className="ml-uom">{m.uom}</td>
                   <td className="num">
                     {m.minStock ?? 0}
                     {numMinStock(m.minStock) !== 0 && !isAdmin && (
@@ -639,53 +882,43 @@ const categoryOptions = useMemo(
                       </span>
                     )}
                   </td>
-                  <td>
-                    <span
-                      style={{
-                        display: "inline-block",
-                        padding: "2px 8px",
-                        borderRadius: 999,
-                        fontSize: 12,
-                        fontWeight: 600,
-                        background: active ? "#e6f6ed" : "#f3f0ea",
-                        color: active ? "#1b7a45" : "#8a8270",
-                      }}
-                    >
+                  <td className="ml-status-col">
+                    <span className={`ml-status ${active ? "on" : "off"}`}>
                       {active ? "Active" : "Inactive"}
                     </span>
                   </td>
                   {!isViewerOnly && (
-                    <td style={{ whiteSpace: "nowrap" }}>
-                      <button
-                        className="btn btn-sm btn-ghost"
-                        onClick={() => handleEdit(m)}
-                        style={{ marginRight: 6 }}
-                      >
-                        Edit
-                      </button>
-                      {canToggleActive && (
+                    <td className="ml-act-col">
+                      <div className="ml-row-actions">
                         <button
-                          type="button"
                           className="btn btn-sm btn-ghost"
-                          onClick={() => handleToggleActive(m)}
-                          disabled={togglingId === m._id}
-                          title={active ? "Deactivate item" : "Activate item"}
-                          style={{ marginRight: 6 }}
+                          onClick={() => handleEdit(m)}
                         >
-                          {togglingId === m._id
-                            ? "…"
-                            : active
-                              ? "Deactivate"
-                              : "Activate"}
+                          Edit
                         </button>
-                      )}
-                      <button
-                        className="btn-del btn-sm"
-                        onClick={() => handleDelete(m)}
-                        title="Delete material"
-                      >
-                        🗑
-                      </button>
+                        {canToggleActive && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-ghost"
+                            onClick={() => handleToggleActive(m)}
+                            disabled={togglingId === m._id}
+                            title={active ? "Deactivate item" : "Activate item"}
+                          >
+                            {togglingId === m._id
+                              ? "…"
+                              : active
+                                ? "Off"
+                                : "On"}
+                          </button>
+                        )}
+                        <button
+                          className="btn-del btn-sm"
+                          onClick={() => handleDelete(m)}
+                          title="Delete material"
+                        >
+                          🗑
+                        </button>
+                      </div>
                     </td>
                   )}
                 </tr>
@@ -713,6 +946,6 @@ const categoryOptions = useMemo(
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

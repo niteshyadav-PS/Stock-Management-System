@@ -878,7 +878,7 @@ export default function JobOrderDashboard() {
     KPI_CARDS.find((c) => c.id === activeKpi)?.label || "Total Challan";
 
   return (
-    <div className="jod">
+    <div className="jod page-compact">
       <style>{`
         .jod {
           display: block;
@@ -893,33 +893,39 @@ export default function JobOrderDashboard() {
         }
         .jod .pagehead {
           width: 100%;
-          margin-bottom: 16px;
+          margin-bottom: 10px;
           align-items: center;
+          gap: 8px;
+        }
+        .jod .pagehead h2 {
+          margin: 0;
+          font-size: 18px;
+          font-weight: 700;
         }
         .jod-toolbar {
           display: grid;
           grid-template-columns: minmax(220px, 1.6fr) repeat(3, minmax(150px, 0.85fr));
-          gap: 12px 14px;
+          gap: 8px 10px;
           align-items: end;
           width: 100%;
-          margin-bottom: 16px;
-          padding: 14px 16px;
+          margin-bottom: 10px;
+          padding: 10px 12px;
           box-sizing: border-box;
           background: #fff;
           border: 1px solid var(--line);
-          border-radius: 12px;
+          border-radius: 8px;
           box-shadow: 0 1px 2px rgba(28, 26, 22, 0.03);
         }
         .jod-field {
           display: flex;
           flex-direction: column;
-          gap: 6px;
+          gap: 3px;
           min-width: 0;
           width: 100%;
         }
         .jod-field.grow { min-width: 0; }
         .jod-field label {
-          font-size: 10.5px;
+          font-size: 10px;
           font-weight: 700;
           letter-spacing: 0.05em;
           text-transform: uppercase;
@@ -932,14 +938,14 @@ export default function JobOrderDashboard() {
         .jod-field input,
         .jod-field select {
           font: inherit;
-          font-size: 13.5px;
+          font-size: 12.5px;
           border: 1px solid var(--line);
-          border-radius: 8px;
-          padding: 0 12px;
+          border-radius: 6px;
+          padding: 0 10px;
           background: #fff;
           color: var(--ink);
-          height: 40px;
-          min-height: 40px;
+          height: 32px;
+          min-height: 32px;
           width: 100%;
           box-sizing: border-box;
           appearance: none;
@@ -948,10 +954,10 @@ export default function JobOrderDashboard() {
           transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
         .jod-field select {
-          padding-right: 32px;
+          padding-right: 28px;
           background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238a8270' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
           background-repeat: no-repeat;
-          background-position: right 12px center;
+          background-position: right 10px center;
           cursor: pointer;
         }
         .jod-field input::placeholder {
@@ -968,10 +974,10 @@ export default function JobOrderDashboard() {
           box-shadow: 0 0 0 2px rgba(31, 92, 82, 0.12);
         }
         .jod-scope {
-          margin: 0 0 10px;
-          font-size: 13px;
+          margin: 0 0 8px;
+          font-size: 12px;
           color: var(--text-2);
-          line-height: 1.4;
+          line-height: 1.35;
         }
         .jod-scope strong {
           color: var(--ink);
@@ -979,28 +985,28 @@ export default function JobOrderDashboard() {
         }
         .jod-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-          gap: 12px;
-          margin-bottom: 18px;
+          grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+          gap: 8px;
+          margin-bottom: 12px;
           width: 100%;
         }
         .jod-card {
           position: relative;
           text-align: left;
           border: 1px solid var(--line);
-          border-radius: 10px;
+          border-radius: 8px;
           background: #fff;
-          padding: 14px 14px 14px 16px;
+          padding: 10px 10px 10px 12px;
           cursor: pointer;
           font-family: inherit;
           color: inherit;
           overflow: visible;
-          min-height: 108px;
+          min-height: 0;
           width: 100%;
           box-sizing: border-box;
           display: flex;
           flex-direction: column;
-          gap: 6px;
+          gap: 4px;
           transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
         }
         .jod-card::before {
@@ -1027,24 +1033,31 @@ export default function JobOrderDashboard() {
         .jod-card.is-active::before { width: 4px; background: var(--teal); }
         .jod-head-actions {
           display: flex;
-          gap: 8px;
+          gap: 6px;
           flex-wrap: wrap;
           align-items: center;
         }
+        .jod-head-actions .btn {
+          height: 30px !important;
+          min-height: 30px !important;
+          padding: 0 10px !important;
+          font-size: 12px !important;
+          box-shadow: none !important;
+        }
         .jod-card .label {
-          font-size: 11px;
+          font-size: 9.5px;
           font-weight: 700;
-          letter-spacing: 0.03em;
+          letter-spacing: 0.04em;
           text-transform: uppercase;
           color: #7d7666;
-          line-height: 1.4;
+          line-height: 1.3;
           white-space: normal;
           overflow: visible;
           overflow-wrap: break-word;
           word-break: normal;
         }
         .jod-card .value {
-          font-size: 26px;
+          font-size: 20px;
           font-weight: 700;
           line-height: 1.1;
           font-variant-numeric: tabular-nums;
@@ -1055,9 +1068,9 @@ export default function JobOrderDashboard() {
         .jod-card.tone-amber .value { color: #9a3412; }
         .jod-card .hint {
           margin-top: auto;
-          font-size: 12px;
+          font-size: 11px;
           color: var(--text-2);
-          line-height: 1.35;
+          line-height: 1.3;
           white-space: normal;
         }
         .jod-panel {
@@ -1473,152 +1486,149 @@ export default function JobOrderDashboard() {
           .jod-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
         @media (max-width: 640px) {
-          .jod-toolbar {
-            grid-template-columns: 1fr;
-            padding: 12px;
+          .jod .pagehead {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+            margin-bottom: 8px;
           }
-          .jod-field.grow { grid-column: auto; }
+          .jod .pagehead h2 { font-size: 15px; }
+          .jod-head-actions {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+          }
+          .jod-head-actions .btn {
+            width: 100%;
+            justify-content: center;
+            height: 28px !important;
+            min-height: 28px !important;
+            padding: 0 6px !important;
+            font-size: 11px !important;
+          }
+          .jod-toolbar {
+            grid-template-columns: 1fr 1fr;
+            padding: 8px 10px;
+            gap: 6px;
+            margin-bottom: 8px;
+          }
+          .jod-field.grow { grid-column: 1 / -1; }
+          .jod-field input,
+          .jod-field select {
+            height: 30px;
+            min-height: 30px;
+            font-size: 12px;
+          }
           .jod-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
+            gap: 6px;
+            margin-bottom: 10px;
           }
           .jod-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
           .jod-card {
             min-height: 0;
-            padding: 12px 12px 12px 14px;
+            padding: 8px 8px 8px 10px;
+            gap: 2px;
           }
-          .jod-card .value { font-size: 22px; }
-          .jod-head-actions { width: 100%; }
-          .jod-panel-head { padding: 12px; }
+          .jod-card .label { font-size: 9px; }
+          .jod-card .value { font-size: 18px; }
+          .jod-card .hint { font-size: 10.5px; }
+          .jod-scope { font-size: 11.5px; margin-bottom: 6px; }
+          .jod-panel-head { padding: 10px; }
           .jod-tablewrap {
-            overflow: visible;
-            border-top: none;
-            padding: 10px;
-            background: #f7f4ec;
+            overflow-x: auto;
+            overflow-y: visible;
+            -webkit-overflow-scrolling: touch;
+            border-top: 1px solid var(--line);
+            background: #fff;
           }
           .jod-table {
-            display: block;
+            display: table;
             width: 100%;
-            min-width: 0;
-            table-layout: auto;
+            min-width: 760px;
+            table-layout: fixed;
           }
           .jod-table colgroup,
           .jod-table thead {
-            display: none;
+            display: table-header-group;
           }
-          .jod-table tbody {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-          }
+          .jod-table colgroup { display: table-column-group; }
+          .jod-table thead { display: table-header-group; }
+          .jod-table tbody { display: table-row-group; }
           .jod-table tbody tr.jod-challan-row,
           .jod-table tbody tr.jod-line-row {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px 10px;
-            align-items: start;
-            width: 100%;
-            box-sizing: border-box;
-            padding: 12px;
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            background: #fff;
-            box-shadow: 0 1px 2px rgba(28, 26, 22, 0.04);
+            display: table-row;
           }
-          .jod-table tbody tr.jod-challan-row.is-open {
-            border-color: #c9c1ad;
-            background: #fffef9;
+          .jod-table th,
+          .jod-table td {
+            padding: 6px 7px;
+            font-size: 11.5px;
+            vertical-align: middle;
           }
-          .jod-table tbody tr.jod-challan-row td,
-          .jod-table tbody tr.jod-line-row td {
-            display: block;
-            width: auto !important;
-            min-width: 0 !important;
-            max-width: none !important;
-            padding: 0 !important;
-            border: none !important;
-            background: transparent !important;
-            overflow: visible;
+          .jod-table th {
+            font-size: 9px;
+            letter-spacing: 0.04em;
           }
-          .jod-table tbody tr.jod-challan-row td.jod-challan {
-            grid-column: 1;
-            grid-row: 1;
-          }
-          .jod-table tbody tr.jod-challan-row td.jod-status {
-            grid-column: 2;
-            grid-row: 1;
-            justify-self: end;
-          }
-          .jod-table tbody tr.jod-challan-row td.jod-m-from,
-          .jod-table tbody tr.jod-challan-row td.jod-m-to,
-          .jod-table tbody tr.jod-challan-row td.jod-m-dc,
-          .jod-table tbody tr.jod-challan-row td.jod-m-exp,
-          .jod-table tbody tr.jod-challan-row td.num {
-            grid-column: span 1;
-          }
-          .jod-table tbody tr.jod-challan-row td.jod-act,
-          .jod-table tbody tr.jod-line-row td.jod-act {
-            grid-column: 1 / -1;
-            padding-top: 8px !important;
-            margin-top: 2px;
-            border-top: 1px solid var(--line) !important;
-          }
-          .jod-table tbody tr.jod-line-row {
-            margin-left: 8px;
-            width: calc(100% - 8px);
-            background: #fbfaf6;
-            border-style: dashed;
-          }
-          .jod-table tbody tr.jod-line-row td.jod-line-item {
-            grid-column: 1 / -1;
-            padding-left: 0 !important;
-          }
-          .jod-table tbody tr.jod-line-row td.jod-status {
-            grid-column: 1 / -1;
-          }
-          .jod-line-indent { display: none; }
-          .jod-line-meta { margin-left: 0; }
           .jod-hide-laptop { display: none !important; }
-          .jod-m-label::before {
-            content: attr(data-label);
-            display: block;
-            margin-bottom: 2px;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 0.05em;
-            text-transform: uppercase;
-            color: #8a8270;
+          .jod-table col.jod-c-challan { width: 10%; }
+          .jod-table col.jod-c-party { width: 16%; }
+          .jod-table col.jod-c-date { width: 9%; }
+          .jod-table col.jod-c-qty { width: 6%; }
+          .jod-table col.jod-c-status { width: 12%; }
+          .jod-table col.jod-c-act { width: 120px; }
+          .jod-table th.jod-act-head,
+          .jod-table td.jod-act {
+            width: 120px;
+            min-width: 120px;
+            max-width: 120px;
+            position: sticky;
+            right: 0;
+            z-index: 3;
+            background: #fff;
+            box-shadow: -6px 0 8px -6px rgba(0, 0, 0, 0.12);
+          }
+          .jod-table th.jod-act-head {
+            background: #f7f4ec;
+            z-index: 4;
+          }
+          .jod-challan-row.is-open td.jod-act,
+          .jod-line-row td.jod-act {
+            background: #f7f4ec;
           }
           .jod-act-btns {
             grid-template-columns: 1fr;
-            gap: 6px;
+            gap: 5px;
           }
-          .jod-act-btn { min-height: 32px; }
+          .jod-act-btn {
+            min-height: 28px;
+            font-size: 10.5px;
+          }
           .jod-act-slot { display: none; }
           .jod-pill {
-            white-space: normal;
-            border-radius: 8px;
+            white-space: nowrap;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border-radius: 999px;
+          }
+          .jod-table .jod-party,
+          .jod-table .jod-vendor,
+          .jod-table td.jod-party.jod-clip {
             overflow-wrap: break-word;
             word-break: normal;
-          }
-          .jod-expand-label {
-            flex-wrap: wrap;
             white-space: normal;
+            line-height: 1.35;
           }
           .jod-table .jod-challan,
-          .jod-table .jod-party,
           .jod-table .jod-date {
-            white-space: normal;
-            overflow: visible;
-            text-overflow: unset;
-            overflow-wrap: break-word;
-            word-break: normal;
+            white-space: nowrap;
           }
-          .jod-table .num {
-            text-align: left;
+          .jod-line-item {
+            padding-left: 12px !important;
           }
-          .jod-table .num.jod-m-label::before {
-            content: attr(data-label);
+          .jod-m-label::before {
+            display: none !important;
           }
         }
       `}</style>

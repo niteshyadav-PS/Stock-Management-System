@@ -864,10 +864,35 @@ export default function InwardEntry() {
   const [poRows, setPoRows] = useState([]);
   const [poLoading, setPoLoading] = useState(false);
   const [manualRows, setManualRows] = useState([emptyManualRow()]);
+  const [showNewForm, setShowNewForm] = useState(false);
+  // New-entry toggle is phone/tablet only; desktop always shows the form.
+  const [isPhoneOrTab, setIsPhoneOrTab] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 1024px)").matches
+      : false
+  );
 
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1024px)");
+    const sync = () => setIsPhoneOrTab(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
 
   const prefillAppliedRef = useRef(false);
   const [prBanner, setPrBanner] = useState(null); // { prNumber, poNumbers }
+
+  function closeNewForm() {
+    setShowNewForm(false);
+    setForm({ ...EMPTY, date: todayStr() });
+    setManualRows([emptyManualRow()]);
+    setPoRows([]);
+    setPoManual(false);
+    setPoSearch("");
+    setPrBanner(null);
+    setMsg({ text: "", ok: true });
+  }
 
   // ── Entries table filters ─────────────────────────────────────────────
   // Default today so the API only returns today's window (Clear = all dates).
@@ -1026,6 +1051,7 @@ export default function InwardEntry() {
     if (st.prNumber) {
       setPrBanner({ prNumber: st.prNumber, poNumbers: st.prPoNumbers || [] });
     }
+    setShowNewForm(true);
 
     // Clear the router state so it isn't reapplied on refresh/back-nav.
     navigate(location.pathname, { replace: true, state: {} });
@@ -1879,26 +1905,6 @@ export default function InwardEntry() {
     (r) => r.name && parseFloat(r.qty) > 0,
   ).length;
 
-  const filterInputStyle = {
-    border: "1.5px solid var(--line)",
-    borderRadius: "var(--radius)",
-    padding: "10px 14px",
-    height: "var(--input-h)",
-    fontSize: "13.5px",
-    fontFamily: "'Inter', 'Poppins', sans-serif",
-    background: "#fff",
-    color: "var(--ink)",
-    width: "100%",
-    transition: "border-color var(--transition), box-shadow var(--transition)",
-  };
-  const filterFocus = (e) => {
-    e.target.style.borderColor = "var(--teal)";
-    e.target.style.boxShadow = "0 0 0 3px rgba(31,92,82,.1)";
-  };
-  const filterBlur = (e) => {
-    e.target.style.borderColor = "var(--line)";
-    e.target.style.boxShadow = "none";
-  };
   const filterLabelStyle = {
     fontSize: 12,
     color: "#5a5444",
@@ -1913,7 +1919,7 @@ export default function InwardEntry() {
   };
 
   return (
-    <>
+    <div className="inward-page">
       {editEntry && (
         <EditModal
           entry={editEntry}
@@ -1926,15 +1932,162 @@ export default function InwardEntry() {
       )}
 
       <style>{`
-        .compact-form .formgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap:14px 16px; }
+        .compact-form .formgrid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 10px 14px;
+        }
         .compact-form .field.full { grid-column: 1/-1; }
-        .compact-form .field label { font-size:12px; font-weight:600; margin-bottom:5px; display:block; color:var(--ink); }
-        .compact-form .field input, .compact-form .field select { padding:8px 10px; font-size:13.5px; height:36px; border-radius:8px; border:1px solid var(--line); }
-        .compact-form .field input:focus, .compact-form .field select:focus { outline:none; border-color:#1f5c46; box-shadow:0 0 0 3px rgba(31,92,70,.14); }
-        .compact-form .section-label { display:flex; align-items:center; gap:10px; margin:22px 0 12px; font-size:11px; font-weight:700; letter-spacing:0.07em; text-transform:uppercase; color:var(--text-3); }
-        .compact-form .section-label::after { content:''; flex:1; height:1px; background:var(--line); }
-        .compact-form .actionrow { margin-top:20px; padding-top:16px; border-top:1px solid var(--line); align-items:center; }
-       .compact-form .doc-row { display:grid; grid-template-columns:repeat(5,1fr); gap:14px 16px; margin-bottom:14px; align-items: start; }
+        .compact-form .field { min-width: 0; }
+        .compact-form .field label {
+          font-size: 12px;
+          font-weight: 600;
+          margin-bottom: 3px;
+          display: block;
+          color: var(--ink);
+        }
+        .compact-form .field input,
+        .compact-form .field select {
+          padding: 6px 8px;
+          font-size: 13px;
+          height: 32px;
+          width: 100%;
+          box-sizing: border-box;
+          border-radius: 8px;
+          border: 1px solid var(--line);
+          font-family: inherit;
+          background: #fff;
+          color: var(--ink);
+        }
+        .compact-form .field input:focus,
+        .compact-form .field select:focus {
+          outline: none;
+          border-color: #1f5c46;
+          box-shadow: 0 0 0 3px rgba(31,92,70,.14);
+        }
+        .compact-form .field input[readOnly] {
+          background: var(--paper-dim);
+          color: #6b6555;
+        }
+        .compact-form .section-label {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin: 16px 0 10px;
+          font-size: 11px;
+          font-weight: 700;
+          letter-spacing: 0.07em;
+          text-transform: uppercase;
+          color: var(--text-3);
+        }
+        .compact-form .section-label::after {
+          content: '';
+          flex: 1;
+          height: 1px;
+          background: var(--line);
+        }
+        .compact-form .actionrow {
+          margin-top: 12px;
+          padding-top: 12px;
+          border-top: 1px solid var(--line);
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 10px;
+        }
+        .item-rows {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+          margin-top: 4px;
+        }
+        .item-rows .btn-ghost.btn-sm { width: auto; align-self: flex-start; }
+        .item-row {
+          display: grid;
+          grid-template-columns: 2fr 1fr 1fr 1fr 0.7fr 0.9fr 1fr 1.2fr 1.1fr auto;
+          gap: 10px;
+          align-items: end;
+          padding: 10px;
+          border: 1px solid var(--line);
+          border-radius: 8px;
+          width: 100%;
+          box-sizing: border-box;
+          background: #fff;
+        }
+        .item-row .field { min-width: 0; }
+        .item-row .field label {
+          font-size: 11px;
+          margin-bottom: 3px;
+          display: block;
+        }
+        .item-row .field input,
+        .item-row .field select {
+          padding: 6px 8px;
+          font-size: 13px;
+          height: 32px;
+          width: 100%;
+          box-sizing: border-box;
+        }
+        .item-row-remove {
+          height: 32px;
+          width: 32px;
+          border-radius: 6px;
+          border: 1px solid var(--line);
+          background: transparent;
+          cursor: pointer;
+          color: var(--red);
+          font-size: 16px;
+          line-height: 1;
+          flex-shrink: 0;
+        }
+        .item-row-remove:disabled { opacity: 0.35; cursor: not-allowed; }
+        .in-bulk-card { margin-bottom: 12px; }
+        .in-bulk-upload.uploadbox {
+          padding: 14px 16px;
+          border-radius: 8px;
+        }
+        .in-bulk-upload.uploadbox label {
+          padding: 8px 14px;
+          font-size: 12.5px;
+          min-height: 34px;
+          box-shadow: none;
+        }
+        .in-bulk-upload.uploadbox .hint {
+          margin-top: 8px;
+          font-size: 12px;
+          line-height: 1.3;
+        }
+        .in-head-actions {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          align-items: center;
+        }
+        /* New entry button: phone + tablet only */
+        .in-new-entry-btn {
+          display: none !important;
+        }
+        @media (max-width: 1024px) {
+          .in-new-entry-btn {
+            display: inline-flex !important;
+          }
+        }
+        @media (min-width: 1025px) {
+          .in-form-cancel {
+            display: none !important;
+          }
+        }
+        .in-form-head {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-bottom: 4px;
+        }
+        .in-form-head h3 {
+          margin: 0;
+        }
+        .in-form-head h3::after { display: none; }
 
         .pr-inward-banner {
           display: flex;
@@ -1964,28 +2117,93 @@ export default function InwardEntry() {
         .stage-stat b { font-size:18px; line-height:1; color:var(--ink); }
         .stage-stat span { font-size:11px; color:var(--text-3); text-transform:uppercase; letter-spacing:0.05em; }
 
-        /* Recent inward entries — taller rows, taller section */
         .entries-section .tablewrap { max-height: 82vh !important; overflow-x:auto; -webkit-overflow-scrolling: touch; }
         .entries-section table td, .entries-section table th { padding: 10px 8px; }
         .entries-section table { width: 100%; }
         .filterbar { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-bottom:12px; }
+        .inward-filter-input {
+          border: 1.5px solid var(--line);
+          border-radius: var(--radius);
+          padding: 0 12px;
+          height: 38px;
+          font-size: 13px;
+          font-family: inherit;
+          background: #fff;
+          color: var(--ink);
+          width: 100%;
+          transition: border-color var(--transition), box-shadow var(--transition);
+        }
+        .inward-filter-input:focus {
+          outline: none;
+          border-color: var(--teal);
+          box-shadow: 0 0 0 3px rgba(31,92,82,.1);
+        }
+        .inward-filter-clear {
+          height: 38px;
+          padding: 0 14px;
+          font-size: 13px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .inward-items-wrap {
+          margin-bottom: 8px;
+        }
+        .inward-items-table {
+          min-width: 900px;
+        }
+        .inward-items-table th,
+        .inward-items-table td {
+          padding: 8px 6px;
+          vertical-align: middle;
+        }
+        .inward-item-input {
+          width: 100%;
+          font-size: 13px;
+          padding: 6px 8px;
+          border: 1px solid var(--line);
+          border-radius: 6px;
+          font-family: inherit;
+          background: #fff;
+          color: var(--ink);
+          height: 34px;
+          box-sizing: border-box;
+        }
+        .inward-item-input:focus {
+          outline: none;
+          border-color: var(--teal);
+          box-shadow: 0 0 0 2px rgba(31,92,82,.1);
+        }
+        .inward-item-input.is-readonly {
+          background: var(--paper-dim);
+          color: #6b6555;
+        }
+        .inward-item-input.is-qty {
+          width: 80px;
+          text-align: right;
+        }
+        .inward-item-input.is-uom {
+          width: 60px;
+        }
+        .inward-add-item {
+          margin-bottom: 8px;
+        }
 
-        /* ── Searchable PO dropdown ── */
-    .po-dropdown {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  margin: 0;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-top: none;
-  border-radius: 0 0 8px 8px;
-  max-height: 240px;
-  overflow-y: auto;
-  z-index: 50;
-  box-shadow: var(--shadow-lg, 0 4px 14px rgba(0,0,0,0.12));
-}
+        .po-dropdown {
+          position: absolute;
+          top: 100%;
+          left: 0;
+          right: 0;
+          margin: 0;
+          background: #fff;
+          border: 1px solid var(--line);
+          border-top: none;
+          border-radius: 0 0 8px 8px;
+          max-height: 240px;
+          overflow-y: auto;
+          z-index: 50;
+          box-shadow: var(--shadow-lg, 0 4px 14px rgba(0,0,0,0.12));
+        }
         .po-dropdown-item {
           padding: 9px 12px;
           font-size: 13px;
@@ -2004,26 +2222,263 @@ export default function InwardEntry() {
           font-weight: 600;
         }
 
-        /* ---------- Responsive breakpoints ---------- */
-        @media (max-width:1100px) { .compact-form .doc-row { grid-template-columns:repeat(4,1fr); } }
-        @media (max-width:900px) {
-          .compact-form .doc-row { grid-template-columns:repeat(3,1fr); }
-          .compact-form .formgrid { grid-template-columns:repeat(2,1fr); }
+        @media (max-width:1100px) {
+          .compact-form .formgrid { grid-template-columns: repeat(3, 1fr); }
+          .item-row { grid-template-columns: repeat(3, 1fr); position: relative; padding-bottom: 44px; }
+          .item-row-remove { position: absolute; bottom: 8px; right: 10px; }
         }
-        @media (max-width:600px) {
-          .pagehead { flex-direction:column; align-items:flex-start; gap:8px; }
-          .card { padding:12px; }
-          .compact-form .doc-row { grid-template-columns:1fr; }
-          .compact-form .formgrid { grid-template-columns:1fr; }
-          .actionrow { flex-direction:column; align-items:stretch; }
-          .actionrow .btn { width:100%; }
-          .entries-section table { min-width:900px; }
-          .uploadbox { flex-direction:column; align-items:flex-start; }
-          .filterbar > label, .filterbar > button { width:100%; }
+        @media (max-width:900px) {
+          .compact-form .formgrid { grid-template-columns: repeat(2, 1fr); }
+          .item-row { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width:720px) {
+          .inward-page .pagehead {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+            margin-bottom: 10px;
+          }
+          .inward-page .pagehead-text p { display: none; }
+          .inward-page .pagehead h2 { font-size: 15px; }
+          .inward-page .in-head-actions {
+            width: 100%;
+            flex-direction: row;
+            align-items: stretch;
+            gap: 6px;
+          }
+          .inward-page .in-head-actions .btn {
+            flex: 1 1 0;
+            width: auto;
+            min-width: 0;
+            justify-content: center;
+            min-height: 32px;
+            height: 32px;
+            padding: 0 8px;
+            font-size: 11px;
+            white-space: nowrap;
+          }
+          .inward-page .card {
+            padding: 10px;
+            margin-bottom: 10px;
+          }
+          .inward-page .card h3,
+          .inward-page .compact-form h3 {
+            margin: 0 0 8px;
+            font-size: 10px;
+            letter-spacing: 0.08em;
+          }
+          .inward-page .in-bulk-card {
+            padding: 8px 10px;
+            margin-bottom: 10px;
+          }
+          .inward-page .in-bulk-card h3 {
+            margin: 0 0 6px;
+          }
+          .inward-page .in-bulk-upload.uploadbox {
+            padding: 10px;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+          }
+          .inward-page .in-bulk-upload.uploadbox label {
+            width: 100%;
+            justify-content: center;
+            min-height: 32px;
+            height: 32px;
+            font-size: 12px;
+            padding: 0 12px;
+          }
+          .inward-page .in-bulk-upload.uploadbox .hint {
+            font-size: 11px;
+            margin-top: 4px;
+            line-height: 1.3;
+          }
+          .compact-form .formgrid {
+            grid-template-columns: 1fr;
+            gap: 8px;
+          }
+          .compact-form .field label {
+            font-size: 10.5px;
+            margin-bottom: 3px;
+          }
+          .compact-form .field input,
+          .compact-form .field select {
+            height: 32px !important;
+            padding: 5px 9px !important;
+            font-size: 12px !important;
+            border-radius: 5px;
+          }
+          .compact-form .section-label {
+            margin: 12px 0 8px;
+            font-size: 10px;
+            gap: 8px;
+          }
+          .item-rows {
+            gap: 8px;
+            width: 100%;
+          }
+          .item-row {
+            grid-template-columns: 1fr;
+            gap: 8px;
+            padding: 8px;
+            padding-bottom: 40px;
+            border-radius: 6px;
+          }
+          .item-row .field label { font-size: 10.5px; }
+          .item-row .field input,
+          .item-row .field select {
+            height: 30px !important;
+            padding: 4px 8px !important;
+            font-size: 11.5px !important;
+          }
+          .item-row-remove {
+            height: 28px;
+            width: 28px;
+            bottom: 8px;
+            right: 8px;
+            font-size: 14px;
+          }
+          .inward-page .item-rows > .btn,
+          .inward-page .inward-add-item {
+            width: 100% !important;
+            justify-content: center !important;
+            height: 30px !important;
+            min-height: 30px !important;
+            padding: 0 10px !important;
+            font-size: 11.5px !important;
+          }
+          .compact-form .tablewrap table th,
+          .compact-form .tablewrap table td {
+            padding: 5px 5px !important;
+            font-size: 11px !important;
+          }
+          .compact-form .tablewrap table thead th {
+            font-size: 9.5px !important;
+            padding: 6px 5px !important;
+          }
+          .compact-form .tablewrap input {
+            height: 28px !important;
+            padding: 3px 6px !important;
+            font-size: 11.5px !important;
+          }
+          .compact-form .actionrow {
+            margin-top: 10px;
+            padding-top: 10px;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+          }
+          .compact-form .actionrow .btn {
+            width: 100% !important;
+            justify-content: center !important;
+            height: 32px !important;
+            min-height: 32px !important;
+            padding: 0 12px !important;
+            font-size: 12px !important;
+          }
+          .pr-inward-banner {
+            padding: 8px 10px;
+            font-size: 11.5px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+          }
+          .stage-head { padding: 10px 12px; }
+          .stage-stat b { font-size: 15px; }
+          .stage-stat span { font-size: 10px; }
+          .inward-page .entries-section.card {
+            padding: 8px 8px 6px;
+          }
+          .filterbar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 8px;
+            align-items: end;
+          }
+          .filterbar > label {
+            width: auto;
+            min-width: 0 !important;
+            gap: 3px !important;
+          }
+          .filterbar > label:first-child {
+            grid-column: 1 / -1;
+          }
+          .filterbar > button {
+            grid-column: 1 / -1;
+            width: 100%;
+          }
+          .inward-filter-label {
+            font-size: 10.5px !important;
+          }
+          .inward-filter-input {
+            height: 30px !important;
+            padding: 0 8px !important;
+            font-size: 11.5px !important;
+            border-radius: 5px;
+            border-width: 1px;
+          }
+          .inward-filter-clear {
+            width: 100%;
+            height: 30px !important;
+            min-height: 30px !important;
+            padding: 0 10px !important;
+            font-size: 11.5px !important;
+          }
+          .entries-section > h3 {
+            margin: 0 0 8px !important;
+            font-size: 10px !important;
+            letter-spacing: 0.08em;
+            flex-wrap: wrap;
+            gap: 4px 8px;
+            line-height: 1.35;
+          }
+          .entries-section > h3 .pill-count {
+            font-size: 10px;
+            padding: 0 6px;
+          }
+          .entries-section .entries-meta {
+            display: block;
+            width: 100%;
+            margin-left: 0 !important;
+            margin-top: 2px;
+            font-size: 10px !important;
+            font-weight: 500 !important;
+            text-transform: none;
+            letter-spacing: 0;
+            line-height: 1.3;
+          }
+          .entries-section table { min-width: 900px; }
+          .entries-section table td,
+          .entries-section table th {
+            padding: 6px 7px !important;
+            font-size: 11px !important;
+          }
+          .entries-section table thead th {
+            font-size: 9.5px !important;
+            letter-spacing: 0.03em;
+            padding: 7px !important;
+          }
+          .entries-section .tablewrap {
+            max-height: min(70vh, 560px) !important;
+            border-radius: 5px;
+          }
+          .entries-section .empty {
+            padding: 18px 10px !important;
+            font-size: 12px;
+          }
+          .entries-section .empty p {
+            font-size: 11px;
+            margin-top: 4px;
+          }
+          .inward-page .btn-del.btn-sm,
+          .inward-page .btn.btn-sm {
+            min-height: 26px;
+            padding: 3px 7px;
+            font-size: 10.5px;
+          }
         }
         @media (max-width:420px) {
-          .compact-form h3, .card h3 { font-size:15px; }
-          .pagehead-text h2 { font-size:18px; }
+          .inward-page .pagehead h2 { font-size: 14px; }
         }
       `}</style>
 
@@ -2035,11 +2490,22 @@ export default function InwardEntry() {
             master list.
           </p>
         </div>
-        {canRenameNames && (
-          <button type="button" className="btn btn-ghost" onClick={() => setRenameOpen(true)}>
-            Fix duplicate names
-          </button>
-        )}
+        <div className="in-head-actions">
+          {isPhoneOrTab && !showNewForm && (
+            <button
+              type="button"
+              className="btn btn-in btn-sm in-new-entry-btn"
+              onClick={() => setShowNewForm(true)}
+            >
+              New inward entry
+            </button>
+          )}
+          {canRenameNames && (
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setRenameOpen(true)}>
+              Fix duplicate names
+            </button>
+          )}
+        </div>
       </div>
       {canRenameNames && renameOpen && (
         <RenameFieldNames
@@ -2049,13 +2515,13 @@ export default function InwardEntry() {
       )}
 
       {/* ── Bulk upload ── */}
-      <div className="card">
+      <div className="card in-bulk-card">
         <h3>Bulk upload</h3>
-        <div className="uploadbox">
+        <div className="uploadbox in-bulk-upload">
           <label htmlFor="inward-bulk">
             <svg
-              width="15"
-              height="15"
+              width="14"
+              height="14"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -2065,7 +2531,7 @@ export default function InwardEntry() {
               <polyline points="17 8 12 3 7 8" />
               <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
-            Choose sheet (.xlsx, .xls, .csv)
+            Choose sheet
           </label>
           <input
             type="file"
@@ -2074,21 +2540,13 @@ export default function InwardEntry() {
             onChange={handleBulkFile}
           />
           <div className="hint">
-            Required:{" "}
-            <strong>
-              Material Name, Qty, GIN, Vendor Name, Received By, Location, PO No
-            </strong>
-            &nbsp;(Challan No is optional).
-            <br />
-            Date format dd/mm/yyyy. The file is checked first — nothing is saved
-            until you confirm.{" "}
-            <button onClick={downloadTemplate}>Download template</button>
+            <button type="button" onClick={downloadTemplate}>Download template</button>
           </div>
 
           {bulkMsg.text && (
             <div
               className={`alert ${bulkMsg.ok ? "ok" : "err"}`}
-              style={{ marginTop: 14, textAlign: "left" }}
+              style={{ marginTop: 8, textAlign: "left" }}
             >
               {bulkMsg.text}
             </div>
@@ -2297,11 +2755,23 @@ export default function InwardEntry() {
       </div>
       ────────────────────────────────────────────────────────────────── */}
 
-      {/* ── New entry form ── */}
+      {/* ── New entry form: always on desktop; toggle on phone/tablet ── */}
+      {(!isPhoneOrTab || showNewForm) && (
       <div className="card compact-form">
-        <h3>New inward entry</h3>
+        <div className="in-form-head">
+          <h3 style={{ margin: 0, flex: 1 }}>New inward entry</h3>
+          {isPhoneOrTab && (
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm in-form-cancel"
+              onClick={closeNewForm}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
         <p
-          style={{ fontSize: 12, color: "var(--text-3)", margin: "-6px 0 12px" }}
+          style={{ fontSize: 12, color: "var(--text-3)", margin: "8px 0 12px" }}
         >
           <span style={{ color: "var(--red)" }}>*</span> required
         </p>
@@ -2323,8 +2793,7 @@ export default function InwardEntry() {
         )}
 
         <form onSubmit={handleSubmit}>
-          <div className="section-label">Document details</div>
-          <div className="doc-row">
+          <div className="formgrid">
             <div className="field">
               <label>
                 Entry date <span style={{ color: "var(--red)" }}>*</span>
@@ -2502,9 +2971,7 @@ export default function InwardEntry() {
                 />
               )}
             </div>
-          </div>
 
-          <div className="formgrid">
             <div className="field full">
               <label>
                 Vendor name <span style={{ color: "var(--red)" }}>*</span>
@@ -2635,207 +3102,122 @@ export default function InwardEntry() {
             </div>
           )}
 
-          {/* Manual Mode */}
+          {/* Manual Mode — same card layout as Outward */}
           {(!form.po || poManual) && (
-            <>
-              <div className="section-label">Material &amp; quantity</div>
-              <div className="tablewrap" style={{ marginBottom: 8 }}>
-                <table style={{ minWidth: 900 }}>
-                  <thead>
-                    <tr>
-                      <th style={{ minWidth: 220 }}>Material *</th>
-                      <th style={{ minWidth: 100 }}>Type</th>
-                      <th style={{ minWidth: 120 }}>Code</th>
-                      <th style={{ minWidth: 120 }}>Category</th>
-                      <th style={{ minWidth: 70 }}>UOM</th>
-                      <th style={{ minWidth: 90 }}>Qty *</th>
-                      <th style={{ minWidth: 110 }}>GIN *</th>
-                      <th style={{ minWidth: 140 }}>Location *</th>
-                      <th style={{ minWidth: 130 }}>Remarks</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {manualRows.map((r) => (
-                      <tr key={r._key}>
-                        <td>
-                          <select
-                            value={r.name}
-                            onChange={(e) =>
-                              autofillManualRow(r._key, e.target.value)
-                            }
-                            style={{
-                              width: "100%",
-                              fontSize: 13,
-                              padding: "6px 8px",
-                              border: "1px solid var(--line)",
-                              borderRadius: 6,
-                            }}
-                          >
-                            <option value="">— Select material —</option>
-                            {master.map((m) => (
-                              <option key={m._id} value={m.name}>
-                                {m.name}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                        <td>
-                          <input
-                            readOnly
-                            value={r.type}
-                            placeholder="—"
-                            style={{
-                              width: "100%",
-                              background: "var(--paper-dim)",
-                              fontSize: 13,
-                              padding: "6px 8px",
-                              border: "1px solid var(--line)",
-                              borderRadius: 6,
-                            }}
-                          />
-                        </td>
-                        <td>
-                          <input
-                            readOnly
-                            value={r.code}
-                            placeholder="—"
-                            style={{
-                              width: "100%",
-                              background: "var(--paper-dim)",
-                              fontSize: 13,
-                              padding: "6px 8px",
-                              border: "1px solid var(--line)",
-                              borderRadius: 6,
-                            }}
-                          />
-                        </td>
-                        <td>
-                          <input
-                            readOnly
-                            value={r.category}
-                            placeholder="—"
-                            style={{
-                              width: "100%",
-                              background: "var(--paper-dim)",
-                              fontSize: 13,
-                              padding: "6px 8px",
-                              border: "1px solid var(--line)",
-                              borderRadius: 6,
-                            }}
-                          />
-                        </td>
-                        <td>
-                          <input
-                            readOnly
-                            value={r.uom}
-                            placeholder="—"
-                            style={{
-                              width: 60,
-                              background: "var(--paper-dim)",
-                              fontSize: 13,
-                              padding: "6px 8px",
-                              border: "1px solid var(--line)",
-                              borderRadius: 6,
-                            }}
-                          />
-                        </td>
-                        <td>
-                          <input
-                            type="number"
-                            min="0"
-                            step="any"
-                            value={r.qty}
-                            onChange={(e) =>
-                              updateManualRow(r._key, { qty: e.target.value })
-                            }
-                            placeholder="0"
-                            style={{
-                              width: 80,
-                              textAlign: "right",
-                              fontSize: 13,
-                              padding: "6px 8px",
-                              border: "1px solid var(--line)",
-                              borderRadius: 6,
-                            }}
-                          />
-                        </td>
-                        <td>
-                          <input
-                            value={r.gin}
-                            onChange={(e) =>
-                              updateManualRow(r._key, { gin: e.target.value })
-                            }
-                            placeholder="GIN"
-                            style={{
-                              width: "100%",
-                              fontSize: 13,
-                              padding: "6px 8px",
-                              border: "1px solid var(--line)",
-                              borderRadius: 6,
-                            }}
-                          />
-                        </td>
-                        <td>
-                          <input
-                            value={r.location}
-                            onChange={(e) =>
-                              updateManualRow(r._key, {
-                                location: e.target.value,
-                              })
-                            }
-                            placeholder="e.g. Rack 3"
-                            style={{
-                              width: "100%",
-                              fontSize: 13,
-                              padding: "6px 8px",
-                              border: "1px solid var(--line)",
-                              borderRadius: 6,
-                            }}
-                          />
-                        </td>
-                        <td>
-                          <input
-                            value={r.remarks}
-                            onChange={(e) =>
-                              updateManualRow(r._key, {
-                                remarks: e.target.value,
-                              })
-                            }
-                            placeholder="Optional"
-                            style={{
-                              width: "100%",
-                              fontSize: 13,
-                              padding: "6px 8px",
-                              border: "1px solid var(--line)",
-                              borderRadius: 6,
-                            }}
-                          />
-                        </td>
-                        <td>
-                          <button
-                            type="button"
-                            className="btn-del btn-sm"
-                            onClick={() => removeManualRow(r._key)}
-                            disabled={manualRows.length === 1}
-                          >
-                            ✕
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            <div className="item-rows">
+              {manualRows.map((r) => (
+                <div className="item-row" key={r._key}>
+                  <div className="field">
+                    <label>
+                      Material description{" "}
+                      <span style={{ color: "var(--red)" }}>*</span>
+                    </label>
+                    <select
+                      value={r.name}
+                      onChange={(e) =>
+                        autofillManualRow(r._key, e.target.value)
+                      }
+                    >
+                      <option value="">— Select material —</option>
+                      {master.map((m) => (
+                        <option key={m._id} value={m.name}>
+                          {m.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label>Type</label>
+                    <input readOnly value={r.type} placeholder="Auto-filled" />
+                  </div>
+                  <div className="field">
+                    <label>Code</label>
+                    <input readOnly value={r.code} placeholder="Auto-filled" />
+                  </div>
+                  <div className="field">
+                    <label>Category</label>
+                    <input
+                      readOnly
+                      value={r.category}
+                      placeholder="Auto-filled"
+                    />
+                  </div>
+                  <div className="field">
+                    <label>UOM</label>
+                    <input readOnly value={r.uom} placeholder="Auto-filled" />
+                  </div>
+                  <div className="field">
+                    <label>
+                      Qty <span style={{ color: "var(--red)" }}>*</span>
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={r.qty}
+                      onChange={(e) =>
+                        updateManualRow(r._key, { qty: e.target.value })
+                      }
+                      placeholder="0"
+                    />
+                  </div>
+                  <div className="field">
+                    <label>
+                      GIN <span style={{ color: "var(--red)" }}>*</span>
+                    </label>
+                    <input
+                      value={r.gin}
+                      onChange={(e) =>
+                        updateManualRow(r._key, { gin: e.target.value })
+                      }
+                      placeholder="GIN"
+                    />
+                  </div>
+                  <div className="field">
+                    <label>
+                      Location <span style={{ color: "var(--red)" }}>*</span>
+                    </label>
+                    <input
+                      value={r.location}
+                      onChange={(e) =>
+                        updateManualRow(r._key, {
+                          location: e.target.value,
+                        })
+                      }
+                      placeholder="e.g. Rack 3"
+                    />
+                  </div>
+                  <div className="field">
+                    <label>Remarks</label>
+                    <input
+                      value={r.remarks}
+                      onChange={(e) =>
+                        updateManualRow(r._key, {
+                          remarks: e.target.value,
+                        })
+                      }
+                      placeholder="Optional"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    className="item-row-remove"
+                    onClick={() => removeManualRow(r._key)}
+                    disabled={manualRows.length === 1}
+                    title="Remove item"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
               <button
                 type="button"
-                className="btn btn-ghost btn-sm"
+                className="btn btn-ghost btn-sm inward-add-item"
                 onClick={addManualRow}
-                style={{ marginBottom: 8 }}
               >
                 + Add item
               </button>
-            </>
+            </div>
           )}
 
           <div className="actionrow" style={{ marginTop: 16 }}>
@@ -2876,17 +3258,28 @@ export default function InwardEntry() {
                 Clear PO
               </button>
             )}
+            {isPhoneOrTab && (
+              <button
+                type="button"
+                className="btn btn-ghost in-form-cancel"
+                onClick={closeNewForm}
+              >
+                Cancel
+              </button>
+            )}
             {msg.text && (
               <span className={`msg ${msg.ok ? "ok" : "err"}`}>{msg.text}</span>
             )}
           </div>
         </form>
       </div>
+      )}
 
       {/* ── All entries table ── */}
       <div className="card card-wide entries-section">
         <div className="filterbar">
           <label
+            className="inward-filter-field"
             style={{
               display: "flex",
               flexDirection: "column",
@@ -2894,17 +3287,16 @@ export default function InwardEntry() {
               gap: "6px",
             }}
           >
-            <span style={filterLabelStyle}>Search</span>
+            <span className="inward-filter-label" style={filterLabelStyle}>Search</span>
             <input
+              className="inward-filter-input"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Material / vendor / challan / PO / location"
-              style={filterInputStyle}
-              onFocus={filterFocus}
-              onBlur={filterBlur}
             />
           </label>
           <label
+            className="inward-filter-field"
             style={{
               display: "flex",
               flexDirection: "column",
@@ -2912,17 +3304,16 @@ export default function InwardEntry() {
               gap: "6px",
             }}
           >
-            <span style={filterLabelStyle}>From date</span>
+            <span className="inward-filter-label" style={filterLabelStyle}>From date</span>
             <input
+              className="inward-filter-input"
               type="date"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              style={filterInputStyle}
-              onFocus={filterFocus}
-              onBlur={filterBlur}
             />
           </label>
           <label
+            className="inward-filter-field"
             style={{
               display: "flex",
               flexDirection: "column",
@@ -2930,39 +3321,31 @@ export default function InwardEntry() {
               gap: "6px",
             }}
           >
-            <span style={filterLabelStyle}>To date</span>
+            <span className="inward-filter-label" style={filterLabelStyle}>To date</span>
             <input
+              className="inward-filter-input"
               type="date"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              style={filterInputStyle}
-              onFocus={filterFocus}
-              onBlur={filterBlur}
             />
           </label>
           <button
             type="button"
             className={
-              searchText.trim() || fromDate || toDate || Object.values(cf).some((v) => v.length)
+              "inward-filter-clear " +
+              (searchText.trim() || fromDate || toDate || Object.values(cf).some((v) => v.length)
                 ? "btn btn-ghost btn-sm"
-                : "btn btn-sm"
+                : "btn btn-sm")
             }
-            style={{
-              height: "var(--input-h)",
-              padding: "10px 14px",
-              fontSize: "13.5px",
-              fontFamily: "'Inter', 'Poppins', sans-serif",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              ...(searchText.trim() || fromDate || toDate || Object.values(cf).some((v) => v.length)
-                ? {}
+            style={
+              searchText.trim() || fromDate || toDate || Object.values(cf).some((v) => v.length)
+                ? undefined
                 : {
                     background: "#fff",
                     color: "var(--text-3)",
                     border: "1.5px solid var(--line)",
-                  }),
-            }}
+                  }
+            }
             onClick={() => {
               setSearchText("");
               setFromDate("");
@@ -2978,13 +3361,13 @@ export default function InwardEntry() {
           Inward entries{" "}
           <span className="pill-count">{filteredEntries.length || 0}</span>
           {fromDate || toDate ? (
-            <span style={{ marginLeft: 10, fontSize: 12, fontWeight: 500, color: "var(--text-3)" }}>
+            <span className="entries-meta" style={{ marginLeft: 10, fontSize: 12, fontWeight: 500, color: "var(--text-3)" }}>
               {fromDate ? formatDateDMY(fromDate) : "…"} → {toDate ? formatDateDMY(toDate) : "…"}
               {" · Clear dates for full history"}
             </span>
           ) : null}
           {listNote && (
-            <span style={{ marginLeft: 10, fontSize: 12, fontWeight: 500, color: "var(--text-3)" }}>
+            <span className="entries-meta" style={{ marginLeft: 10, fontSize: 12, fontWeight: 500, color: "var(--text-3)" }}>
               {listNote}
             </span>
           )}
@@ -3179,6 +3562,6 @@ export default function InwardEntry() {
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }

@@ -187,17 +187,15 @@ export default function RenameFieldNames({
     <div style={overlay} onClick={onClose}>
       <div style={panel} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         <div style={head}>
-          <div>
-            <h3 style={{ margin: 0 }}>Fix duplicate names</h3>
+          <div style={{ minWidth: 0, flex: 1 }}>
+            <h3 style={titleStyle}>Fix duplicate names</h3>
             <p style={hint}>
-              Tick every spelling that should become one name (e.g. Quest Enterprises and Quest Enterprises Pvt Ltd), type the correct name, then Rename.
-              Near-matches (capitals, spaces, hyphens, &amp;/and) are grouped at the top
-              {mixedCount > 0 ? ` — ${mixedCount} group${mixedCount === 1 ? "" : "s"} found` : ""}.
-              True different names stay separate so you can merge them yourself.
-              On Job Orders, vendor company is the <strong>Send To</strong> tab.
+              Select spellings → type correct name → Rename.
+              Near-matches grouped first
+              {mixedCount > 0 ? ` · ${mixedCount} group${mixedCount === 1 ? "" : "s"}` : ""}.
             </p>
           </div>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
+          <button type="button" className="btn btn-ghost btn-sm" style={btnCompact} onClick={onClose}>
             Close
           </button>
         </div>
@@ -208,6 +206,7 @@ export default function RenameFieldNames({
               key={f.key}
               type="button"
               className={field === f.key ? "btn btn-in btn-sm" : "btn btn-ghost btn-sm"}
+              style={btnCompact}
               onClick={() => setField(f.key)}
             >
               {f.label}
@@ -217,12 +216,12 @@ export default function RenameFieldNames({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={`Search ${label.toLowerCase()}`}
-            style={{ ...inputStyle, flex: 1, minWidth: 160 }}
+            style={{ ...inputStyle, flex: 1, minWidth: 120 }}
           />
         </div>
 
-        {err && <div className="alert err" style={{ marginBottom: 10 }}>{err}</div>}
-        {notice && <div className="alert ok" style={{ marginBottom: 10 }}>{notice}</div>}
+        {err && <div className="alert err" style={{ marginBottom: 6, padding: "6px 8px", fontSize: 12 }}>{err}</div>}
+        {notice && <div className="alert ok" style={{ marginBottom: 6, padding: "6px 8px", fontSize: 12 }}>{notice}</div>}
 
         <div style={listBox}>
           {loading && <p style={hint}>Loading names…</p>}
@@ -237,40 +236,48 @@ export default function RenameFieldNames({
                 }}
               >
                 <div style={groupHead}>
-                  <span style={{ fontSize: 12, color: "var(--text-3)" }}>
+                  <span style={{ fontSize: 11, color: "var(--text-3)", lineHeight: 1.3 }}>
                     {group.mixed
-                      ? `Likely same name · ${group.items.length} spellings · ${group.total} challans`
+                      ? `Likely same · ${group.items.length} spellings · ${group.total}`
                       : group.total === 1
-                      ? "1 challan uses this exact name"
-                      : `${group.total} challans use this exact name`}
+                      ? "1 challan"
+                      : `${group.total} challans`}
                   </span>
                   {(group.mixed || group.items.length > 1) && (
-                    <button type="button" className="btn btn-ghost btn-sm" onClick={() => toggleGroup(group)}>
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      style={btnCompact}
+                      onClick={() => toggleGroup(group)}
+                    >
                       {group.items.every((item) => selected.has(item.value))
-                        ? "Clear group"
-                        : "Select group"}
+                        ? "Clear"
+                        : "Select all"}
                     </button>
                   )}
                 </div>
                 {group.items.map((item) => (
                   <div key={item.value} style={rowStyle}>
-                    <label style={{ display: "flex", alignItems: "center", gap: 10, flex: 1, cursor: "pointer" }}>
+                    <label style={{ display: "flex", alignItems: "center", gap: 6, flex: 1, minWidth: 0, cursor: "pointer" }}>
                       <input
                         type="checkbox"
                         checked={selected.has(item.value)}
                         onChange={() => toggle(item.value)}
                       />
-                      <span style={{ flex: 1, fontWeight: 600 }}>{item.value}</span>
-                      <span style={{ color: "var(--text-3)", fontSize: 12 }}>
-                        {item.count} challan{item.count === 1 ? "" : "s"}
+                      <span style={{ flex: 1, fontWeight: 600, fontSize: 13, lineHeight: 1.25, wordBreak: "break-word" }}>
+                        {item.value}
+                      </span>
+                      <span style={{ color: "var(--text-3)", fontSize: 11, whiteSpace: "nowrap" }}>
+                        {item.count}
                       </span>
                     </label>
                     <button
                       type="button"
                       className="btn btn-ghost btn-sm"
+                      style={btnCompact}
                       onClick={() => setRenameTo(item.value)}
                     >
-                      Use this
+                      Use
                     </button>
                   </div>
                 ))}
@@ -285,8 +292,14 @@ export default function RenameFieldNames({
             placeholder={`Correct ${label.toLowerCase()} name`}
             style={{ ...inputStyle, flex: 1 }}
           />
-          <button type="button" className="btn btn-in" disabled={saving || !selected.size} onClick={rename}>
-            {saving ? "Renaming…" : `Rename ${selected.size || ""}`.trim()}
+          <button
+            type="button"
+            className="btn btn-in btn-sm"
+            style={btnCompact}
+            disabled={saving || !selected.size}
+            onClick={rename}
+          >
+            {saving ? "…" : `Rename${selected.size ? ` ${selected.size}` : ""}`}
           </button>
         </div>
       </div>
@@ -303,87 +316,104 @@ const overlay = {
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  padding: 16,
+  padding: 10,
 };
 
 const panel = {
   width: "min(720px, 100%)",
-  maxHeight: "min(86vh, 820px)",
+  maxHeight: "min(90vh, 820px)",
   overflow: "auto",
   background: "var(--paper, #fff)",
-  borderRadius: 12,
-  padding: 18,
+  borderRadius: 10,
+  padding: 10,
   boxShadow: "0 16px 50px rgba(0,0,0,0.18)",
+  fontSize: 13,
 };
 
 const head = {
   display: "flex",
   justifyContent: "space-between",
-  gap: 12,
+  gap: 8,
   alignItems: "flex-start",
-  marginBottom: 12,
+  marginBottom: 8,
+};
+
+const titleStyle = {
+  margin: 0,
+  fontSize: 15,
+  fontWeight: 700,
+  lineHeight: 1.2,
 };
 
 const hint = {
-  margin: "6px 0 0",
-  fontSize: 13,
+  margin: "3px 0 0",
+  fontSize: 11,
   color: "var(--text-3)",
-  lineHeight: 1.45,
+  lineHeight: 1.35,
 };
 
 const tabs = {
   display: "flex",
-  gap: 8,
+  gap: 5,
   alignItems: "center",
   flexWrap: "wrap",
-  marginBottom: 12,
+  marginBottom: 8,
 };
 
 const listBox = {
   display: "flex",
   flexDirection: "column",
-  gap: 8,
-  maxHeight: "48vh",
+  gap: 5,
+  maxHeight: "54vh",
   overflow: "auto",
-  marginBottom: 12,
+  marginBottom: 8,
 };
 
 const groupBox = {
   border: "1px solid var(--line, #e4e0d8)",
-  borderRadius: 8,
-  padding: "8px 10px",
+  borderRadius: 6,
+  padding: "5px 7px",
 };
 
 const groupHead = {
   display: "flex",
   justifyContent: "space-between",
   alignItems: "center",
-  gap: 8,
-  marginBottom: 4,
+  gap: 6,
+  marginBottom: 2,
 };
 
 const rowStyle = {
   display: "flex",
   alignItems: "center",
-  gap: 10,
-  padding: "4px 0",
+  gap: 6,
+  padding: "2px 0",
   cursor: "pointer",
 };
 
 const footer = {
   display: "flex",
-  gap: 8,
+  gap: 6,
   alignItems: "center",
   position: "sticky",
   bottom: 0,
   background: "var(--paper, #fff)",
-  paddingTop: 8,
+  paddingTop: 6,
 };
 
 const inputStyle = {
-  height: 38,
+  height: 30,
   border: "1px solid var(--line, #d9d3c7)",
-  borderRadius: 8,
-  padding: "0 10px",
+  borderRadius: 6,
+  padding: "0 8px",
   font: "inherit",
+  fontSize: 13,
+};
+
+const btnCompact = {
+  height: 28,
+  minHeight: 28,
+  padding: "0 8px",
+  fontSize: 12,
+  lineHeight: 1,
 };

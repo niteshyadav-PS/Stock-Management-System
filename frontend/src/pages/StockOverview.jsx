@@ -511,7 +511,7 @@ export default function StockOverview() {
 
   return (
     <div
-      className="stock-overview"
+      className="stock-overview page-compact"
       style={{
         width: "100%",
         maxWidth: "100%",
@@ -552,7 +552,30 @@ export default function StockOverview() {
             grid-template-columns: minmax(0, 1fr);
           }
         }
+        .stock-head-actions {
+          display: flex;
+          gap: 8px;
+          flex-wrap: wrap;
+          align-items: center;
+        }
         @media (max-width: 560px) {
+          .stock-overview .pagehead {
+            flex-direction: column;
+            align-items: stretch;
+          }
+          .stock-head-actions {
+            width: 100%;
+            flex-direction: column;
+            align-items: stretch;
+          }
+          .stock-head-actions .btn {
+            width: 100%;
+            justify-content: center;
+            min-height: 32px;
+            height: 32px;
+            padding: 0 12px;
+            font-size: 12px;
+          }
           .stock-overview .statrow {
             grid-template-columns: repeat(2, minmax(0, 1fr));
           }
@@ -571,7 +594,7 @@ export default function StockOverview() {
           <h2>Live Stock</h2>
 <p>Monitor current stock availability with real-time balances calculated from inward and outward transactions.</p>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <div className="stock-head-actions">
           {canSetSubCategory && (
             <button
               type="button"

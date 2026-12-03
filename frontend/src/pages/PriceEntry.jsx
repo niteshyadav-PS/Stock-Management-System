@@ -940,7 +940,337 @@ export default function PriceEntry() {
   }
 
   return (
-    <>
+    <div className="pe-page page-compact">
+      <style>{`
+        /* ── Price Entry — professional compact layout ── */
+        .pe-page.page-compact {
+          --pe-ctrl-h: 32px;
+          --pe-gap: 8px;
+          --input-h: 32px;
+        }
+        .pe-page .pagehead {
+          margin-bottom: 10px;
+        }
+        .pe-page .pagehead h2 {
+          margin: 0;
+          font-size: 18px;
+          font-weight: 700;
+          letter-spacing: -0.01em;
+          color: var(--ink);
+        }
+        .pe-page .pagehead-text p {
+          margin: 4px 0 0;
+          font-size: 12.5px;
+          line-height: 1.4;
+          color: var(--text-3);
+          max-width: 52ch;
+        }
+        .pe-page .card {
+          background: var(--card);
+          border: 1px solid var(--line);
+          border-radius: var(--radius);
+          box-shadow: var(--shadow-xs);
+          padding: 12px 14px !important;
+          margin-bottom: 10px !important;
+        }
+        .pe-page .card h3 {
+          margin: 0 0 10px !important;
+          font-size: 10.5px !important;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: var(--text-3);
+        }
+        .pe-page .pill-count {
+          margin-left: 6px;
+          vertical-align: middle;
+        }
+
+        /* Upload strip */
+        .pe-page .uploadbox,
+        .pe-page.page-compact .uploadbox {
+          display: flex !important;
+          flex-direction: row !important;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 10px;
+          padding: 8px 10px !important;
+          margin-bottom: 10px !important;
+          border: 1px dashed var(--line) !important;
+          border-radius: var(--radius-sm) !important;
+          background: var(--paper-dim);
+          text-align: left !important;
+        }
+        .pe-page .uploadbox:hover {
+          border-color: var(--teal) !important;
+          background: var(--teal-light);
+        }
+        .pe-page .uploadbox label,
+        .pe-page.page-compact .uploadbox label {
+          display: inline-flex !important;
+          width: auto !important;
+          height: var(--pe-ctrl-h) !important;
+          min-height: var(--pe-ctrl-h) !important;
+          max-height: var(--pe-ctrl-h) !important;
+          padding: 0 14px !important;
+          align-items: center;
+          justify-content: center;
+          gap: 6px !important;
+          font-size: 12px !important;
+          font-weight: 600;
+          border-radius: var(--radius-sm) !important;
+          box-shadow: none !important;
+          transform: none !important;
+          line-height: 1 !important;
+          cursor: pointer;
+        }
+        .pe-page .uploadbox label svg {
+          width: 13px !important;
+          height: 13px !important;
+          flex-shrink: 0;
+        }
+        .pe-page .uploadbox .hint {
+          margin: 0 !important;
+          flex: 1 1 140px;
+          font-size: 11.5px !important;
+          line-height: 1.35 !important;
+          color: var(--text-3);
+        }
+        .pe-page .uploadbox .hint .pe-hint-long { display: none; }
+        .pe-page .uploadbox .hint button {
+          font-size: 11.5px !important;
+          font-weight: 600;
+          color: var(--teal);
+          text-decoration: underline;
+          text-underline-offset: 2px;
+        }
+
+        /* Toolbar: search · dates · actions */
+        .pe-page .pe-filters {
+          display: grid;
+          grid-template-columns: minmax(0, 1.4fr) auto auto;
+          gap: var(--pe-gap);
+          align-items: end;
+          margin: 0 0 10px;
+        }
+        .pe-page .pe-filters > input {
+          width: 100%;
+          height: var(--pe-ctrl-h) !important;
+          min-height: var(--pe-ctrl-h) !important;
+          padding: 0 10px !important;
+          font-size: 13px !important;
+          border: 1px solid var(--line);
+          border-radius: var(--radius-sm);
+          background: #fff;
+          color: var(--ink);
+          box-sizing: border-box !important;
+        }
+        .pe-page .pe-filters > input:focus {
+          outline: none;
+          border-color: var(--teal);
+          box-shadow: 0 0 0 3px rgba(31, 92, 82, 0.12);
+        }
+        .pe-page .pe-dates {
+          display: flex;
+          align-items: end;
+          gap: 6px;
+          flex-wrap: nowrap;
+        }
+        .pe-page .pe-date {
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+          font-size: 10px;
+          font-weight: 600;
+          letter-spacing: 0.04em;
+          text-transform: uppercase;
+          color: var(--text-3);
+        }
+        .pe-page .pe-date input[type="date"] {
+          height: var(--pe-ctrl-h) !important;
+          min-height: var(--pe-ctrl-h) !important;
+          padding: 0 8px !important;
+          font-size: 12.5px !important;
+          border: 1px solid var(--line);
+          border-radius: var(--radius-sm);
+          background: #fff;
+          color: var(--ink);
+          box-sizing: border-box !important;
+          width: 138px;
+          max-width: 100%;
+        }
+        .pe-page .pe-actions {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          height: var(--pe-ctrl-h);
+        }
+        .pe-page .pe-bulk {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 12px;
+          font-weight: 500;
+          color: var(--text-2);
+          cursor: pointer;
+          user-select: none;
+          white-space: nowrap;
+        }
+        .pe-page .pe-filters .btn,
+        .pe-page .pe-actions .btn,
+        .pe-page .pe-dates .btn {
+          height: var(--pe-ctrl-h) !important;
+          min-height: var(--pe-ctrl-h) !important;
+          padding: 0 12px !important;
+          font-size: 12px !important;
+          font-weight: 600;
+          width: auto !important;
+          border-radius: var(--radius-sm) !important;
+          box-shadow: none !important;
+        }
+
+        /* Table */
+        .pe-page .tablewrap {
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+          border: 1px solid var(--line);
+          border-radius: var(--radius-sm);
+          background: #fff;
+        }
+        .pe-page .tablewrap table {
+          min-width: 920px;
+          border-collapse: collapse;
+        }
+        .pe-page .tablewrap th,
+        .pe-page .tablewrap td {
+          padding: 8px 10px !important;
+          font-size: 12.5px !important;
+          line-height: 1.3 !important;
+          vertical-align: middle !important;
+          border-bottom: 1px solid var(--line);
+        }
+        .pe-page .tablewrap thead th {
+          padding: 7px 10px !important;
+          font-size: 10px !important;
+          font-weight: 700;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: var(--text-3);
+          background: var(--paper-dim);
+          border-bottom: 1px solid var(--line);
+          position: sticky;
+          top: 0;
+          z-index: 1;
+        }
+        .pe-page .tablewrap tbody tr:last-child td {
+          border-bottom: none;
+        }
+        .pe-page .tablewrap tbody tr:hover {
+          background: var(--paper-dim);
+        }
+        .pe-page .tablewrap td.mono,
+        .pe-page .tablewrap td.nowrap {
+          white-space: nowrap !important;
+          font-size: 12px !important;
+        }
+        .pe-page .tablewrap .btn-sm {
+          height: 28px !important;
+          min-height: 28px !important;
+          padding: 0 10px !important;
+          font-size: 11.5px !important;
+          box-shadow: none !important;
+        }
+        .pe-page .pricecell input {
+          height: 30px !important;
+          min-height: 30px !important;
+          width: 96px;
+          padding: 0 8px !important;
+          font-size: 12.5px !important;
+          border: 1px solid var(--line);
+          border-radius: var(--radius-sm);
+          box-sizing: border-box;
+        }
+        .pe-page .pricecell input:focus {
+          outline: none;
+          border-color: var(--teal);
+          box-shadow: 0 0 0 3px rgba(31, 92, 82, 0.12);
+        }
+
+        /* Empty */
+        .pe-page .empty {
+          padding: 18px 12px !important;
+          font-size: 13px !important;
+          color: var(--text-3);
+          text-align: center;
+          margin: 0 !important;
+        }
+        .pe-page .empty p {
+          margin: 4px 0 0;
+          font-size: 12px;
+        }
+
+        @media (min-width: 900px) {
+          .pe-page .uploadbox .hint .pe-hint-long { display: inline; }
+        }
+
+        @media (max-width: 720px) {
+          .pe-page.page-compact {
+            --pe-ctrl-h: 30px;
+            --pe-gap: 6px;
+          }
+          .pe-page .pagehead { display: none; }
+          .pe-page .card {
+            padding: 10px !important;
+            margin-bottom: 8px !important;
+          }
+          .pe-page .uploadbox {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 6px;
+            padding: 8px !important;
+          }
+          .pe-page .uploadbox label {
+            width: 100% !important;
+          }
+          .pe-page .uploadbox .hint {
+            text-align: center;
+          }
+          .pe-page .pe-filters {
+            grid-template-columns: 1fr;
+            gap: 6px;
+          }
+          .pe-page .pe-dates {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            align-items: end;
+            width: 100%;
+          }
+          .pe-page .pe-date input[type="date"] {
+            width: 100%;
+          }
+          .pe-page .pe-actions {
+            width: 100%;
+            justify-content: space-between;
+            padding-top: 2px;
+            border-top: 1px solid var(--line);
+            height: auto;
+            min-height: var(--pe-ctrl-h);
+          }
+          .pe-page .tablewrap th,
+          .pe-page .tablewrap td {
+            padding: 6px 8px !important;
+            font-size: 12px !important;
+          }
+          .pe-page .tablewrap thead th {
+            padding: 6px 8px !important;
+            font-size: 9.5px !important;
+          }
+          .pe-page .empty {
+            padding: 14px 8px !important;
+          }
+        }
+      `}</style>
       <div className="pagehead">
         <div className="pagehead-text">
           <h2>Price Entry</h2>
@@ -956,7 +1286,7 @@ export default function PriceEntry() {
             )}
           </p>
           {listNote && (
-            <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "var(--text-3)" }}>
+            <p className="pe-list-note" style={{ margin: "4px 0 0", fontSize: 11.5, color: "var(--text-3)" }}>
               {listNote}
             </p>
           )}
@@ -968,13 +1298,11 @@ export default function PriceEntry() {
           Inward entries{" "}
           <span className="pill-count">{filtered.length || 0}</span>
         </h3>
-        {/* Bulk price upload via Excel — same visual treatment as Inward Entry's bulk upload.
-            Placed first so it's visible immediately, above the search/filter row. */}
         <div className="uploadbox">
           <label htmlFor="price-bulk">
             <svg
-              width="15"
-              height="15"
+              width="12"
+              height="12"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -984,7 +1312,7 @@ export default function PriceEntry() {
               <polyline points="17 8 12 3 7 8" />
               <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
-            {excelBusy ? "Reading…" : "Choose sheet (.xlsx, .xls, .csv)"}
+            {excelBusy ? "Reading…" : "Choose sheet"}
           </label>
           <input
             ref={fileInputRef}
@@ -995,114 +1323,93 @@ export default function PriceEntry() {
             onChange={(e) => handleExcelFile(e.target.files?.[0])}
           />
           <div className="hint">
-            Match by <strong>Code</strong> (preferred) or{" "}
-            <strong>Material Name</strong>, plus a <strong>Price</strong> column
-            — column names are matched loosely (e.g. "Unit Price", "Rate",
-            "Cost" all work). Add a <strong>Vendor</strong> and/or{" "}
-            <strong>Category</strong> column to narrow the match when the same
-            material was received from more than one vendor or exists under more
-            than one category.
-            {!isAdmin && (
-              <>
-                {" "}
-                Rows that already have a price will be skipped — only Admin can
-                overwrite an existing price.
-              </>
-            )}
-            <br />
-            <button onClick={downloadTemplate}>Download template</button>
+            <span className="pe-hint-long">
+              Match by <strong>Code</strong> (preferred) or{" "}
+              <strong>Material Name</strong>, plus a <strong>Price</strong> column
+              — column names are matched loosely. Add <strong>Vendor</strong> /{" "}
+              <strong>Category</strong> to narrow matches.
+              {!isAdmin && (
+                <> Already-priced rows are skipped (Admin only).</>
+              )}
+              {" "}
+            </span>
+            <button type="button" onClick={downloadTemplate}>Download template</button>
           </div>
         </div>
 
-        <div
-          className="searchbar"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 16,
-            flexWrap: "wrap",
-            marginTop: 16,
-          }}
-        >
+        <div className="pe-filters">
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by material name or code…"
           />
-          <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "var(--text-3)" }}>
-            From
-            <input
-              type="date"
-              value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
-              onClick={(e) => e.target.showPicker && e.target.showPicker()}
-              style={{ cursor: "pointer" }}
-            />
-          </label>
-          <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "var(--text-3)" }}>
-            To
-            <input
-              type="date"
-              value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
-              onClick={(e) => e.target.showPicker && e.target.showPicker()}
-              style={{ cursor: "pointer" }}
-            />
-          </label>
-          {(fromDate || toDate) && (
+          <div className="pe-dates">
+            <label className="pe-date">
+              From
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+                onClick={(e) => e.target.showPicker && e.target.showPicker()}
+                style={{ cursor: "pointer" }}
+              />
+            </label>
+            <label className="pe-date">
+              To
+              <input
+                type="date"
+                value={toDate}
+                onChange={(e) => setToDate(e.target.value)}
+                onClick={(e) => e.target.showPicker && e.target.showPicker()}
+                style={{ cursor: "pointer" }}
+              />
+            </label>
+            {(fromDate || toDate) && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  setFromDate("");
+                  setToDate("");
+                }}
+                title="Clear dates to load full history"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          <div className="pe-actions">
+            <label
+              className="pe-bulk"
+              title="When on, saving a price also applies it to every other entry with the same material name"
+            >
+              <input
+                type="checkbox"
+                checked={syncSameName}
+                onChange={(e) => setSyncSameName(e.target.checked)}
+                style={{
+                  cursor: "pointer",
+                  accentColor: "var(--teal)",
+                  width: 13,
+                  height: 13,
+                }}
+              />
+              Bulk Update
+            </label>
             <button
               type="button"
               className="btn btn-ghost btn-sm"
-              onClick={() => {
-                setFromDate("");
-                setToDate("");
-              }}
-              title="Clear dates to load full history"
-            >
-              Clear dates
-            </button>
-          )}
-          <label
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              fontSize: 12.5,
-              color: "var(--text-3)",
-              cursor: "pointer",
-              userSelect: "none",
-              whiteSpace: "nowrap",
-            }}
-            title="When on, saving a price also applies it to every other entry with the same material name"
-          >
-            <input
-              type="checkbox"
-              checked={syncSameName}
-              onChange={(e) => setSyncSameName(e.target.checked)}
+              onClick={exportFilteredToExcel}
+              disabled={!filtered.length}
+              title="Export the currently filtered/searched results to Excel"
               style={{
-                cursor: "pointer",
-                accentColor: "var(--teal)",
-                width: 14,
-                height: 14,
+                opacity: filtered.length ? 1 : 0.5,
+                cursor: filtered.length ? "pointer" : "not-allowed",
               }}
-            />
-            Bulk Update
-          </label>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={exportFilteredToExcel}
-            disabled={!filtered.length}
-            title="Export the currently filtered/searched results to Excel"
-            style={{
-              marginLeft: "auto",
-              whiteSpace: "nowrap",
-              opacity: filtered.length ? 1 : 0.5,
-              cursor: filtered.length ? "pointer" : "not-allowed",
-            }}
-          >
-            ⬇ Export Excel ({filtered.length})
-          </button>
+            >
+              Export ({filtered.length})
+            </button>
+          </div>
         </div>
 
         {excelPreview && (
@@ -1524,7 +1831,7 @@ export default function PriceEntry() {
         )}
       </div>
 
-      <div className="card" style={{ marginTop: 18 }}>
+      <div className="card" style={{ marginTop: 8 }}>
         <h3>Recently updated prices</h3>
         {recentPrices.length ? (
           <div style={{ display: "grid", gap: 10 }}>
@@ -1569,6 +1876,6 @@ export default function PriceEntry() {
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }
