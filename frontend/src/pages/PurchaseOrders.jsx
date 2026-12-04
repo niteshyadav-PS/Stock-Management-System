@@ -141,6 +141,7 @@ export default function PurchaseOrders() {
   const [exportLoading, setExportLoading] = useState(false);
   const [poExportLoading, setPoExportLoading] = useState(false);
   const [poSearch, setPoSearch] = useState("");
+  const [prSearch, setPrSearch] = useState("");
 
   // ── PO edit / delete state ───────────────────────────────────────────────
   const [editingPO, setEditingPO] = useState(null);
@@ -193,6 +194,22 @@ export default function PurchaseOrders() {
       ),
     [requests, poList],
   );
+  const filteredEligiblePRs = useMemo(() => {
+    const q = prSearch.trim().toLowerCase();
+    if (!q) return eligiblePRs;
+    return eligiblePRs.filter((pr) => {
+      if (String(pr.prNumber || "").toLowerCase().includes(q)) return true;
+      if (String(pr.projectName || "").toLowerCase().includes(q)) return true;
+      return (pr.items || []).some((it) => {
+        const name = String(it.name || "").toLowerCase();
+        const code = String(it.code || "").toLowerCase();
+        const lineProject = String(
+          it.projectName || pr.projectName || "",
+        ).toLowerCase();
+        return name.includes(q) || code.includes(q) || lineProject.includes(q);
+      });
+    });
+  }, [eligiblePRs, prSearch]);
   const {
     pageItems: prPageItems,
     page: prPage,
@@ -200,7 +217,7 @@ export default function PurchaseOrders() {
     total: prTotal,
     setPage: setPrPage,
     setPageSize: setPrPageSize,
-  } = useClientPagination(eligiblePRs, 25);
+  } = useClientPagination(filteredEligiblePRs, 25);
   const filteredPoList = useMemo(() => {
     const q = poSearch.trim().toLowerCase();
     if (!q) return poList;
@@ -668,7 +685,8 @@ export default function PurchaseOrders() {
         "Items",
         "Status",
       ];
-      const prRows = eligiblePRs.map((pr) => [
+      const exportPRs = filteredEligiblePRs;
+      const prRows = exportPRs.map((pr) => [
         pr.prNumber,
         toDDMMYYYY(pr.date),
         pr.projectName || "",
@@ -692,7 +710,7 @@ export default function PurchaseOrders() {
       ];
       const itemRows = [];
 
-      for (const pr of eligiblePRs) {
+      for (const pr of exportPRs) {
         let rows = prItemsMap[pr._id];
         if (!rows) {
           const existingPOs = await getPurchaseOrdersByPR(pr._id);
@@ -908,6 +926,31 @@ export default function PurchaseOrders() {
           gap: 6px;
           margin-bottom: 6px;
         }
+        .po-page .po-sec-tools {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        .po-page .po-pr-search {
+          min-width: 200px;
+          max-width: 320px;
+          flex: 1 1 200px;
+          height: 30px;
+          padding: 0 10px;
+          border: 1px solid var(--line);
+          border-radius: 6px;
+          font-family: inherit;
+          font-size: 12.5px;
+          background: #fff;
+          color: var(--ink);
+          box-sizing: border-box;
+        }
+        .po-page .po-pr-search:focus {
+          outline: none;
+          border-color: var(--teal);
+          box-shadow: 0 0 0 3px rgba(31, 92, 82, 0.1);
+        }
         .po-page .po-sec-note {
           font-size: 11px;
           color: var(--text-3);
@@ -1000,6 +1043,17 @@ export default function PurchaseOrders() {
             align-items: center;
           }
           .po-page .po-sec-note { display: none; }
+          .po-page .po-sec-head {
+            flex-direction: column;
+            align-items: stretch;
+          }
+          .po-page .po-sec-tools {
+            width: 100%;
+          }
+          .po-page .po-pr-search {
+            max-width: none;
+            flex: 1 1 100%;
+          }
           .po-page .tablewrap th,
           .po-page .tablewrap td {
             padding: 3px 5px !important;
@@ -1442,16 +1496,29 @@ export default function PurchaseOrders() {
         <div className="po-sec-head">
           <h3>
             Pending Create PO
-            <span className="pill-count">{eligiblePRs.length}</span>
+            <span className="pill-count">{filteredEligiblePRs.length}</span>
           </h3>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={exportPendingToExcel}
-            disabled={exportLoading || eligiblePRs.length === 0}
-          >
-            {exportLoading ? "…" : "Export Excel"}
-          </button>
+          <div className="po-sec-tools">
+            <input
+              type="search"
+              className="po-pr-search"
+              value={prSearch}
+              onChange={(e) => {
+                setPrSearch(e.target.value);
+                setPrPage(1);
+              }}
+              placeholder="Search PR no, project, material…"
+              aria-label="Search pending purchase requests"
+            />
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={exportPendingToExcel}
+              disabled={exportLoading || filteredEligiblePRs.length === 0}
+            >
+              {exportLoading ? "…" : "Export Excel"}
+            </button>
+          </div>
         </div>
         <p className="po-sec-note">
           Fully ordered lines are removed here. Only items with remaining qty stay — when remaining hits 0 for every line, the PR leaves this list.
@@ -1459,6 +1526,10 @@ export default function PurchaseOrders() {
         {eligiblePRs.length === 0 ? (
           <div className="empty">
             No approved or partially ordered PRs available.
+          </div>
+        ) : filteredEligiblePRs.length === 0 ? (
+          <div className="empty">
+            No pending PRs match “{prSearch.trim()}”.
           </div>
         ) : (
           <div className="tablewrap">
@@ -1716,6 +1787,13 @@ export default function PurchaseOrders() {
                                               style={{
                                                 width: 90,
                                                 textAlign: "right",
+                                                padding: "4px 8px",
+                                                border: "1px solid var(--line)",
+                                                borderRadius: 6,
+                                                fontFamily: "inherit",
+                                                fontSize: 12,
+                                                background: "#fff",
+                                                boxSizing: "border-box",
                                               }}
                                             />
                                           </td>
@@ -1773,7 +1851,7 @@ export default function PurchaseOrders() {
             </table>
           </div>
         )}
-        {eligiblePRs.length > 0 && (
+        {filteredEligiblePRs.length > 0 && (
           <Pagination
             page={prPage}
             pageSize={prPageSize}
