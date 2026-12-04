@@ -986,30 +986,38 @@ export default function PriceEntry() {
           vertical-align: middle;
         }
 
-        /* Upload strip */
+        /* Upload strip — compact row, no tall empty dashed area */
         .pe-page .uploadbox,
         .pe-page.page-compact .uploadbox {
           display: flex !important;
           flex-direction: row !important;
-          flex-wrap: wrap;
-          align-items: center;
-          justify-content: flex-start;
+          flex-wrap: nowrap;
+          align-items: center !important;
+          justify-content: space-between;
           gap: 10px;
+          min-height: 0 !important;
+          height: auto !important;
           padding: 8px 10px !important;
-          margin-bottom: 10px !important;
+          margin: 0 0 10px !important;
           border: 1px dashed var(--line) !important;
           border-radius: var(--radius-sm) !important;
           background: var(--paper-dim);
           text-align: left !important;
+          box-sizing: border-box !important;
         }
         .pe-page .uploadbox:hover {
           border-color: var(--teal) !important;
           background: var(--teal-light);
         }
+        .pe-page .uploadbox input[type="file"] {
+          display: none !important;
+        }
         .pe-page .uploadbox label,
         .pe-page.page-compact .uploadbox label {
           display: inline-flex !important;
+          flex: 1 1 auto;
           width: auto !important;
+          max-width: 100%;
           height: var(--pe-ctrl-h) !important;
           min-height: var(--pe-ctrl-h) !important;
           max-height: var(--pe-ctrl-h) !important;
@@ -1024,6 +1032,7 @@ export default function PriceEntry() {
           transform: none !important;
           line-height: 1 !important;
           cursor: pointer;
+          white-space: nowrap;
         }
         .pe-page .uploadbox label svg {
           width: 13px !important;
@@ -1031,10 +1040,13 @@ export default function PriceEntry() {
           flex-shrink: 0;
         }
         .pe-page .uploadbox .hint {
+          display: flex !important;
+          align-items: center;
           margin: 0 !important;
-          flex: 1 1 140px;
+          padding: 0 !important;
+          flex: 0 0 auto;
           font-size: 11.5px !important;
-          line-height: 1.35 !important;
+          line-height: 1.2 !important;
           color: var(--text-3);
         }
         .pe-page .uploadbox .hint .pe-hint-long { display: none; }
@@ -1044,6 +1056,12 @@ export default function PriceEntry() {
           color: var(--teal);
           text-decoration: underline;
           text-underline-offset: 2px;
+          white-space: nowrap;
+          padding: 0 !important;
+          margin: 0 !important;
+          background: none;
+          border: none;
+          cursor: pointer;
         }
 
         /* Toolbar: search · dates · actions */
@@ -1224,17 +1242,27 @@ export default function PriceEntry() {
             padding: 10px !important;
             margin-bottom: 8px !important;
           }
-          .pe-page .uploadbox {
+          .pe-page .uploadbox,
+          .pe-page.page-compact .uploadbox {
             flex-direction: column !important;
+            flex-wrap: nowrap !important;
             align-items: stretch !important;
-            gap: 6px;
+            justify-content: flex-start;
+            gap: 8px;
             padding: 8px !important;
+            min-height: 0 !important;
           }
-          .pe-page .uploadbox label {
+          .pe-page .uploadbox label,
+          .pe-page.page-compact .uploadbox label {
+            flex: none;
             width: 100% !important;
           }
           .pe-page .uploadbox .hint {
+            flex: none;
+            width: 100%;
+            justify-content: center;
             text-align: center;
+            margin: 0 !important;
           }
           .pe-page .pe-filters {
             grid-template-columns: 1fr;

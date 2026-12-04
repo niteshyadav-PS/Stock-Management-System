@@ -344,6 +344,16 @@ const categoryOptions = useMemo(
           width: auto !important;
           flex-shrink: 0;
         }
+        @media (max-width: 720px) {
+          .ml-page .pagehead {
+            flex-direction: column;
+            align-items: stretch;
+          }
+          .ml-page .pagehead .btn {
+            width: 100% !important;
+            justify-content: center !important;
+          }
+        }
         .ml-page .card {
           padding: 8px 10px !important;
           margin-bottom: 8px !important;

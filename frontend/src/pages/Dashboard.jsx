@@ -1620,9 +1620,9 @@ function PRTable({
                   {pr.prNumber}
                 </td>
                 <td className="nowrap">{toDDMMYYYY(pr.date)}</td>
-                <td>{pr.projectName || "—"}</td>
-                <td>{pr.requestFrom || "—"}</td>
-                <td>{pr.requestedByName}</td>
+                <td className="pr-project">{pr.projectName || "—"}</td>
+                <td className="pr-request-from">{pr.requestFrom || "—"}</td>
+                <td className="nowrap">{pr.requestedByName}</td>
                 <td>{pr.items.length}</td>
                 <td>
                   <span className={`tag ${pr.status}`}>
@@ -2014,10 +2014,34 @@ export default function Dashboard() {
             padding: 8px 10px !important;
             margin-bottom: 8px !important;
           }
+          .dash-page .tablewrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+          }
+          .dash-page .tablewrap table {
+            width: max-content;
+            min-width: 100%;
+          }
           .dash-page .tablewrap th,
           .dash-page .tablewrap td {
-            padding: 4px 6px !important;
+            padding: 4px 8px !important;
             font-size: 11px !important;
+            white-space: nowrap;
+            overflow-wrap: normal !important;
+            word-break: normal !important;
+            hyphens: none;
+          }
+          /* Wrap long labels at spaces only — never mid-word */
+          .dash-page .tablewrap td.pr-project,
+          .dash-page .tablewrap td.pr-request-from {
+            white-space: normal;
+            overflow-wrap: break-word;
+            word-break: normal;
+            max-width: 11.5rem;
+            line-height: 1.35;
+          }
+          .dash-page .tablewrap td[colspan] {
+            white-space: normal;
           }
         }
       `}</style>

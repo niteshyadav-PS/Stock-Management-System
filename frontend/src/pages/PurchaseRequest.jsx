@@ -1288,6 +1288,15 @@ export default function PurchaseRequest() {
         .pr-page .tablewrap td.mono {
           font-size: 11px !important;
         }
+        .pr-page .tablewrap td.pr-project,
+        .pr-page .tablewrap td.pr-request-from {
+          white-space: normal;
+          overflow-wrap: break-word;
+          word-break: normal;
+          hyphens: none;
+          max-width: 14rem;
+          line-height: 1.35;
+        }
         .pr-page .card-wide .tablewrap .tag,
         .pr-page .tablewrap .tag {
           font-size: 10px;
@@ -1383,6 +1392,10 @@ export default function PurchaseRequest() {
           .pr-page .tablewrap thead th {
             padding: 4px 5px !important;
             font-size: 8.5px !important;
+          }
+          .pr-page .tablewrap td.pr-project,
+          .pr-page .tablewrap td.pr-request-from {
+            max-width: 11.5rem;
           }
           .pr-page .actionrow {
             flex-direction: row;
@@ -1854,9 +1867,9 @@ export default function PurchaseRequest() {
                     >
                       <td className="mono" style={{ fontWeight: 600 }}>{pr.prNumber}</td>
                       <td className="nowrap">{formatDDMMYYYY(pr.date)}</td>
-                      <td>{pr.projectName || <span style={{ color: "var(--text-3)" }}>—</span>}</td>
-                      <td>{pr.requestFrom || <span style={{ color: "var(--text-3)" }}>—</span>}</td>
-                      <td>{pr.requestedByName}</td>
+                      <td className="pr-project">{pr.projectName || <span style={{ color: "var(--text-3)" }}>—</span>}</td>
+                      <td className="pr-request-from">{pr.requestFrom || <span style={{ color: "var(--text-3)" }}>—</span>}</td>
+                      <td className="nowrap">{pr.requestedByName}</td>
                       <td>{pr.items.length}</td>
                       <td className="pr-status-cell">
                         <span className={`tag ${pr.status}`}>{STATUS_LABEL[pr.status]}</span>

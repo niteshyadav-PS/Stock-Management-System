@@ -565,16 +565,19 @@ export default function StockOverview() {
           }
           .stock-head-actions {
             width: 100%;
-            flex-direction: column;
+            flex-direction: row;
+            flex-wrap: nowrap;
             align-items: stretch;
           }
           .stock-head-actions .btn {
-            width: 100%;
+            flex: 1 1 0;
+            width: auto;
             justify-content: center;
             min-height: 32px;
             height: 32px;
-            padding: 0 12px;
+            padding: 0 10px;
             font-size: 12px;
+            white-space: nowrap;
           }
           .stock-overview .statrow {
             grid-template-columns: repeat(2, minmax(0, 1fr));

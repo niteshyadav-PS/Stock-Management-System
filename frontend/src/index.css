@@ -1232,17 +1232,21 @@ textarea {
   }
   .vm-toolbar {
     padding-right: 0;
-    gap: 6px;
+    gap: 8px;
     margin-bottom: 8px;
+    flex-direction: column;
+    align-items: stretch;
   }
   .vm-toolbar > h3 {
     margin: 0 !important;
     font-size: 10px;
+    width: 100%;
   }
   .vm-toolbar-controls {
     justify-content: stretch;
     gap: 6px;
     width: 100%;
+    flex: none;
   }
   .vm-search {
     max-width: none;
