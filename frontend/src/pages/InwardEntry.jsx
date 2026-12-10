@@ -1901,6 +1901,59 @@ export default function InwardEntry() {
     );
   }
 
+  // Export currently filtered/searched table rows (not the full unfiltered list).
+  function exportFilteredToExcel() {
+    if (!filteredEntries.length) return;
+
+    const headers = [
+      "Date",
+      "Invoice Date",
+      "Challan / Inv No",
+      "PO No",
+      "Vendor",
+      "Material",
+      "Type",
+      "Code",
+      "Category",
+      "UOM",
+      "Qty",
+      "GIN",
+      "Received By",
+      "Location",
+      "Remarks",
+      ...(canSeePrice ? ["Price"] : []),
+      "Timestamp",
+    ];
+
+    const rows = filteredEntries.map((e) => [
+      formatDateDMY(e.date) || "",
+      e.invdate ? formatDateDMY(e.invdate) : "",
+      e.challan || "",
+      e.po || "",
+      e.vendor || "",
+      e.name || "",
+      e.type || "",
+      e.code || "",
+      e.category || "",
+      e.uom || "",
+      e.qty ?? "",
+      e.gin || "",
+      e.by || "",
+      e.location || "",
+      e.remarks || "",
+      ...(canSeePrice ? [e.price ?? ""] : []),
+      formatDateTime(e.createdAt) || "",
+    ]);
+
+    const dateStr = new Date().toISOString().slice(0, 10);
+    exportXlsx(
+      headers,
+      rows,
+      "Inward Entries",
+      `inward-entries-${dateStr}.xlsx`,
+    );
+  }
+
   const validManualCount = manualRows.filter(
     (r) => r.name && parseFloat(r.qty) > 0,
   ).length;
@@ -2120,6 +2173,21 @@ export default function InwardEntry() {
         .entries-section .tablewrap { max-height: 82vh !important; overflow-x:auto; -webkit-overflow-scrolling: touch; }
         .entries-section table td, .entries-section table th { padding: 10px 8px; }
         .entries-section table { width: 100%; }
+        .entries-section-head {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 8px;
+          margin-bottom: 10px;
+        }
+        .entries-section-head h3 {
+          margin: 0;
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 4px 8px;
+        }
         .filterbar { display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end; margin-bottom:12px; }
         .inward-filter-input {
           border: 1.5px solid var(--line);
@@ -2424,17 +2492,26 @@ export default function InwardEntry() {
             padding: 0 10px !important;
             font-size: 11.5px !important;
           }
-          .entries-section > h3 {
-            margin: 0 0 8px !important;
+          .entries-section-head {
+            margin-bottom: 8px;
+            align-items: stretch;
+            flex-direction: column;
+          }
+          .entries-section-head h3 {
+            margin: 0 !important;
             font-size: 10px !important;
             letter-spacing: 0.08em;
             flex-wrap: wrap;
             gap: 4px 8px;
             line-height: 1.35;
           }
-          .entries-section > h3 .pill-count {
+          .entries-section-head h3 .pill-count {
             font-size: 10px;
             padding: 0 6px;
+          }
+          .entries-section-head .btn {
+            width: 100%;
+            justify-content: center;
           }
           .entries-section .entries-meta {
             display: block;
@@ -3357,21 +3434,32 @@ export default function InwardEntry() {
           </button>
         </div>
 
-        <h3>
-          Inward entries{" "}
-          <span className="pill-count">{filteredEntries.length || 0}</span>
-          {fromDate || toDate ? (
-            <span className="entries-meta" style={{ marginLeft: 10, fontSize: 12, fontWeight: 500, color: "var(--text-3)" }}>
-              {fromDate ? formatDateDMY(fromDate) : "…"} → {toDate ? formatDateDMY(toDate) : "…"}
-              {" · Clear dates for full history"}
-            </span>
-          ) : null}
-          {listNote && (
-            <span className="entries-meta" style={{ marginLeft: 10, fontSize: 12, fontWeight: 500, color: "var(--text-3)" }}>
-              {listNote}
-            </span>
-          )}
-        </h3>
+        <div className="entries-section-head">
+          <h3>
+            Inward entries{" "}
+            <span className="pill-count">{filteredEntries.length || 0}</span>
+            {fromDate || toDate ? (
+              <span className="entries-meta" style={{ marginLeft: 10, fontSize: 12, fontWeight: 500, color: "var(--text-3)" }}>
+                {fromDate ? formatDateDMY(fromDate) : "…"} → {toDate ? formatDateDMY(toDate) : "…"}
+                {" · Clear dates for full history"}
+              </span>
+            ) : null}
+            {listNote && (
+              <span className="entries-meta" style={{ marginLeft: 10, fontSize: 12, fontWeight: 500, color: "var(--text-3)" }}>
+                {listNote}
+              </span>
+            )}
+          </h3>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            onClick={exportFilteredToExcel}
+            disabled={!filteredEntries.length}
+            title="Export the currently filtered/searched results to Excel"
+          >
+            Export Excel ({filteredEntries.length})
+          </button>
+        </div>
         <div
           className="tablewrap"
           style={{
