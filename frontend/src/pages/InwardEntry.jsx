@@ -845,7 +845,10 @@ export default function InwardEntry() {
   const location = useLocation();
   const canSeePrice = user?.role === "admin" || user?.role === "purchase";
   const canEditDelete = user?.role === "admin" || user?.role === "store_manager";
-  const canRenameNames = user?.role === "admin" || user?.role === "purchase";
+  const canRenameNames =
+    user?.role === "admin" ||
+    user?.role === "purchase" ||
+    user?.role === "store_manager";
 
   const [master, setMaster] = useState([]);
   const [entries, setEntries] = useState([]);

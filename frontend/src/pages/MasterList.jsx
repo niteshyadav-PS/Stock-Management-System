@@ -43,7 +43,8 @@ export default function MasterList() {
   const isViewerOnly = user?.role === "viewer";
   const isAdmin = user?.role === "admin";
   const isPurchase = user?.role === "purchase";
-  const canFixPastNames = isAdmin || isPurchase;
+  const isStoreManager = user?.role === "store_manager";
+  const canFixPastNames = isAdmin || isPurchase || isStoreManager;
   const canToggleActive = isAdmin || isPurchase;
 
   const load = useCallback(async () => {
@@ -321,155 +322,175 @@ const categoryOptions = useMemo(
   return (
     <div className="ml-page page-compact">
       <style>{`
+        /* Laptop / desktop defaults — readable spacing, not phone-compact */
         .ml-page.page-compact {
-          --input-h: 28px;
+          --input-h: 34px;
         }
         .ml-page .pagehead {
-          margin-bottom: 8px;
+          margin-bottom: 14px;
           display: flex;
-          align-items: center;
+          align-items: flex-start;
           justify-content: space-between;
-          gap: 8px;
+          gap: 12px;
         }
-        .ml-page .pagehead-text p { display: none; }
+        .ml-page .pagehead-text p {
+          display: block;
+          font-size: 13px;
+          margin: 4px 0 0;
+          color: var(--text-3);
+          max-width: 52ch;
+          line-height: 1.4;
+        }
         .ml-page .pagehead h2 {
-          font-size: 15px !important;
+          font-size: 20px !important;
           margin: 0;
+          line-height: 1.25;
         }
         .ml-page .pagehead .btn {
-          height: 28px !important;
-          min-height: 28px !important;
-          padding: 0 10px !important;
-          font-size: 11px !important;
+          height: 34px !important;
+          min-height: 34px !important;
+          padding: 0 14px !important;
+          font-size: 12.5px !important;
           width: auto !important;
           flex-shrink: 0;
-        }
-        @media (max-width: 720px) {
-          .ml-page .pagehead {
-            flex-direction: column;
-            align-items: stretch;
-          }
-          .ml-page .pagehead .btn {
-            width: 100% !important;
-            justify-content: center !important;
-          }
+          border-radius: 7px !important;
         }
         .ml-page .card {
-          padding: 8px 10px !important;
-          margin-bottom: 8px !important;
+          padding: 16px 18px !important;
+          margin-bottom: 14px !important;
+        }
+        .ml-page .card.card-wide {
+          padding: 16px 18px !important;
         }
         .ml-page .card h3 {
-          margin: 0 0 6px !important;
-          font-size: 10px !important;
+          margin: 0 0 12px !important;
+          font-size: 11px !important;
           letter-spacing: 0.08em;
         }
         .ml-page .formgrid {
           display: grid !important;
-          grid-template-columns: 1fr 1fr !important;
-          gap: 6px 8px !important;
+          grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+          gap: 12px 14px !important;
         }
         .ml-page .formgrid .field.full {
           grid-column: 1 / -1;
         }
         .ml-page .field {
-          gap: 2px !important;
+          gap: 5px !important;
+          min-width: 0;
         }
         .ml-page .field label {
-          font-size: 10px !important;
+          font-size: 12px !important;
           margin: 0 !important;
+          color: var(--text-2);
         }
         .ml-page .field input,
         .ml-page .field select,
         .ml-page.page-compact .field input,
         .ml-page.page-compact .field select {
-          height: 28px !important;
-          min-height: 28px !important;
-          max-height: 28px !important;
-          padding: 2px 8px !important;
-          font-size: 12px !important;
+          height: 34px !important;
+          min-height: 34px !important;
+          max-height: none !important;
+          padding: 6px 12px !important;
+          font-size: 13.5px !important;
           box-sizing: border-box !important;
-          border-radius: 6px !important;
+          border-radius: 7px !important;
+          border-width: 1.5px !important;
+          width: 100%;
         }
         .ml-page .uploadbox {
-          padding: 6px 8px !important;
-          border-width: 1px !important;
-          border-radius: 6px !important;
+          padding: 14px 16px !important;
+          border-width: 1.5px !important;
+          border-radius: 8px !important;
           display: flex;
-          flex-direction: column;
-          align-items: stretch;
-          gap: 4px;
+          flex-direction: row;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 12px;
         }
         .ml-page .uploadbox label {
-          width: 100% !important;
+          width: auto !important;
           justify-content: center !important;
-          padding: 0 10px !important;
-          height: 28px !important;
-          min-height: 28px !important;
-          max-height: 28px !important;
-          font-size: 11.5px !important;
+          padding: 0 16px !important;
+          height: 34px !important;
+          min-height: 34px !important;
+          max-height: none !important;
+          font-size: 13px !important;
           box-shadow: none !important;
           transform: none !important;
-          gap: 5px !important;
-          border-radius: 6px !important;
+          gap: 7px !important;
+          border-radius: 7px !important;
           line-height: 1 !important;
         }
         .ml-page .uploadbox label svg {
-          width: 12px;
-          height: 12px;
+          width: 14px;
+          height: 14px;
         }
         .ml-page .uploadbox .hint {
-          display: none !important;
+          display: block !important;
+          margin: 0 !important;
+          flex: 1 1 220px;
+          font-size: 12.5px !important;
+          line-height: 1.4 !important;
+          color: var(--text-3);
         }
         .ml-page .actionrow {
           display: flex !important;
           flex-direction: row !important;
           flex-wrap: wrap !important;
           align-items: center !important;
-          gap: 6px !important;
-          margin-top: 8px !important;
+          gap: 8px !important;
+          margin-top: 14px !important;
         }
         .ml-page .actionrow .btn {
           width: auto !important;
-          height: 28px !important;
-          min-height: 28px !important;
-          padding: 0 12px !important;
-          font-size: 11.5px !important;
+          height: 34px !important;
+          min-height: 34px !important;
+          padding: 0 16px !important;
+          font-size: 13px !important;
+          border-radius: 7px !important;
         }
         .ml-page .ml-list-head {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          gap: 6px;
+          gap: 10px;
           flex-wrap: wrap;
-          margin-bottom: 6px;
+          margin-bottom: 12px;
         }
         .ml-page .ml-list-head .btn {
-          height: 28px !important;
-          min-height: 28px !important;
-          padding: 0 10px !important;
-          font-size: 11px !important;
+          height: 34px !important;
+          min-height: 34px !important;
+          padding: 0 14px !important;
+          font-size: 12.5px !important;
+          border-radius: 7px !important;
         }
         .ml-page .searchbar {
           display: flex !important;
-          flex-direction: column !important;
-          gap: 5px !important;
-          margin-bottom: 6px !important;
+          flex-direction: row !important;
+          align-items: center !important;
+          flex-wrap: wrap !important;
+          gap: 10px !important;
+          margin-bottom: 12px !important;
         }
         .ml-page .searchbar input,
         .ml-page.page-compact .searchbar input {
-          width: 100% !important;
-          height: 28px !important;
-          min-height: 28px !important;
-          padding: 2px 10px !important;
-          font-size: 12px !important;
+          flex: 1 1 240px !important;
+          width: auto !important;
+          max-width: 420px;
+          height: 34px !important;
+          min-height: 34px !important;
+          padding: 6px 12px !important;
+          font-size: 13.5px !important;
           box-sizing: border-box !important;
+          border-radius: 7px !important;
         }
         .ml-page .ml-status {
           display: inline-flex;
           align-items: center;
-          padding: 1px 6px;
+          padding: 3px 9px;
           border-radius: 999px;
-          font-size: 10px;
+          font-size: 11px;
           font-weight: 700;
           line-height: 1.2;
           white-space: nowrap;
@@ -485,49 +506,56 @@ const categoryOptions = useMemo(
         .ml-page .ml-row-actions {
           display: inline-flex;
           align-items: center;
-          justify-content: flex-start;
-          gap: 4px;
+          justify-content: flex-end;
+          gap: 6px;
           white-space: nowrap;
+          width: 100%;
         }
         .ml-page .ml-row-actions .btn,
         .ml-page .ml-row-actions .btn-del {
-          padding: 0 6px !important;
-          font-size: 10.5px !important;
-          height: 22px !important;
-          min-height: 22px !important;
+          padding: 0 10px !important;
+          font-size: 12px !important;
+          height: 28px !important;
+          min-height: 28px !important;
           line-height: 1 !important;
+          border-radius: 6px !important;
         }
         .ml-page .ml-row-actions .btn-del {
-          min-width: 24px;
+          min-width: 28px;
         }
         .ml-page th.ml-status-col,
         .ml-page td.ml-status-col {
-          min-width: 68px;
+          min-width: 84px;
           white-space: nowrap !important;
         }
+        .ml-page th.ml-act-col,
         .ml-page td.ml-act-col {
-          min-width: 110px;
+          min-width: 148px;
           white-space: nowrap !important;
-          text-align: left !important;
+          text-align: right !important;
         }
         .ml-page .tablewrap {
           overflow-x: auto;
           -webkit-overflow-scrolling: touch;
+          border: 1px solid var(--line);
+          border-radius: 8px;
         }
         .ml-page .tablewrap table {
-          min-width: 720px;
+          min-width: 880px;
+          width: 100%;
           table-layout: auto;
         }
         .ml-page .tablewrap th,
         .ml-page .tablewrap td {
-          padding: 3px 6px !important;
-          font-size: 11px !important;
-          line-height: 1.2 !important;
+          padding: 10px 12px !important;
+          font-size: 13px !important;
+          line-height: 1.35 !important;
           vertical-align: middle !important;
         }
         .ml-page .tablewrap thead th {
-          padding: 4px 6px !important;
-          font-size: 8.5px !important;
+          padding: 10px 12px !important;
+          font-size: 10.5px !important;
+          letter-spacing: 0.04em;
         }
         .ml-page .tablewrap td.mono,
         .ml-page .tablewrap td.ml-type,
@@ -539,57 +567,160 @@ const categoryOptions = useMemo(
           word-break: normal !important;
         }
         .ml-page .tablewrap td.ml-name {
-          white-space: nowrap !important;
-          max-width: 180px;
-          overflow: hidden;
-          text-overflow: ellipsis;
+          white-space: normal !important;
+          max-width: 320px;
+          overflow-wrap: break-word;
+          word-break: normal;
+          font-weight: 500;
         }
         .ml-page .ml-filter-btns {
-          display: grid !important;
-          grid-template-columns: repeat(3, 1fr) !important;
-          gap: 4px !important;
-          width: 100%;
+          display: flex !important;
+          flex-wrap: wrap;
+          gap: 6px !important;
+          width: auto;
         }
         .ml-page .ml-filter-btns .btn {
-          width: 100% !important;
+          width: auto !important;
           justify-content: center !important;
-          padding: 0 4px !important;
-          font-size: 10.5px !important;
-          height: 26px !important;
-          min-height: 26px !important;
+          padding: 0 12px !important;
+          font-size: 12px !important;
+          height: 34px !important;
+          min-height: 34px !important;
           white-space: nowrap;
+          border-radius: 7px !important;
         }
-        @media (min-width: 721px) {
+
+        /* Phone / small tablet — keep compact */
+        @media (max-width: 720px) {
+          .ml-page.page-compact { --input-h: 30px; }
+          .ml-page .pagehead {
+            margin-bottom: 8px;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+          }
+          .ml-page .pagehead-text p { display: none; }
+          .ml-page .pagehead h2 { font-size: 15px !important; }
+          .ml-page .pagehead .btn {
+            width: 100% !important;
+            height: 30px !important;
+            min-height: 30px !important;
+            font-size: 12px !important;
+            justify-content: center !important;
+          }
+          .ml-page .card,
+          .ml-page .card.card-wide {
+            padding: 10px !important;
+            margin-bottom: 10px !important;
+          }
+          .ml-page .card h3 {
+            margin: 0 0 8px !important;
+            font-size: 10px !important;
+          }
           .ml-page .formgrid {
-            grid-template-columns: repeat(3, 1fr) !important;
+            grid-template-columns: 1fr !important;
+            gap: 8px !important;
+          }
+          .ml-page .field { gap: 3px !important; }
+          .ml-page .field label { font-size: 11px !important; }
+          .ml-page .field input,
+          .ml-page .field select,
+          .ml-page.page-compact .field input,
+          .ml-page.page-compact .field select {
+            height: 30px !important;
+            min-height: 30px !important;
+            padding: 4px 10px !important;
+            font-size: 13px !important;
+          }
+          .ml-page .uploadbox {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 8px !important;
+            gap: 6px;
+          }
+          .ml-page .uploadbox label {
+            width: 100% !important;
+            height: 30px !important;
+            min-height: 30px !important;
+            font-size: 12px !important;
+          }
+          .ml-page .uploadbox .hint { display: none !important; }
+          .ml-page .actionrow .btn {
+            height: 30px !important;
+            min-height: 30px !important;
+            font-size: 12px !important;
+          }
+          .ml-page .ml-list-head { margin-bottom: 8px; }
+          .ml-page .ml-list-head .btn {
+            height: 30px !important;
+            min-height: 30px !important;
+            font-size: 12px !important;
           }
           .ml-page .searchbar {
-            flex-direction: row !important;
-            align-items: center !important;
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 6px !important;
+            margin-bottom: 8px !important;
           }
-          .ml-page .searchbar input {
-            flex: 1 1 200px !important;
-            width: auto !important;
+          .ml-page .searchbar input,
+          .ml-page.page-compact .searchbar input {
+            width: 100% !important;
+            max-width: none;
+            height: 30px !important;
+            min-height: 30px !important;
+            font-size: 13px !important;
           }
           .ml-page .ml-filter-btns {
-            display: flex !important;
-            width: auto;
-            grid-template-columns: none !important;
+            display: grid !important;
+            grid-template-columns: repeat(3, 1fr) !important;
+            width: 100%;
           }
           .ml-page .ml-filter-btns .btn {
-            width: auto !important;
-            padding: 0 10px !important;
-            height: 28px !important;
-            min-height: 28px !important;
+            width: 100% !important;
+            height: 30px !important;
+            min-height: 30px !important;
             font-size: 11px !important;
+            padding: 0 4px !important;
           }
-          .ml-page .pagehead-text p {
-            display: block;
-            font-size: 12.5px;
-            margin: 2px 0 0;
+          .ml-page .tablewrap table { min-width: 720px; }
+          .ml-page .tablewrap th,
+          .ml-page .tablewrap td {
+            padding: 6px 8px !important;
+            font-size: 11.5px !important;
           }
-          .ml-page .pagehead h2 {
-            font-size: 18px !important;
+          .ml-page .tablewrap thead th {
+            padding: 7px 8px !important;
+            font-size: 9px !important;
+          }
+          .ml-page .tablewrap td.ml-name {
+            max-width: 160px;
+            white-space: nowrap !important;
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+          .ml-page .ml-row-actions {
+            justify-content: flex-start;
+          }
+          .ml-page .ml-row-actions .btn,
+          .ml-page .ml-row-actions .btn-del {
+            height: 24px !important;
+            min-height: 24px !important;
+            font-size: 11px !important;
+            padding: 0 7px !important;
+          }
+          .ml-page th.ml-act-col,
+          .ml-page td.ml-act-col {
+            min-width: 120px;
+            text-align: left !important;
+          }
+        }
+
+        @media (min-width: 721px) and (max-width: 1100px) {
+          .ml-page .formgrid {
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          }
+          .ml-page .tablewrap td.ml-name {
+            max-width: 240px;
           }
         }
       `}</style>

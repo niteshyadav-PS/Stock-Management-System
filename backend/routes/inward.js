@@ -165,7 +165,7 @@ router.get('/', authMiddleware, async (req, res) => {
 const NAME_FIELDS = ['vendor', 'category'];
 
 // Distinct vendor or category spellings, with how many inward rows use each.
-router.get('/name-values', authMiddleware, requireRole('admin', 'purchase'), async (req, res) => {
+router.get('/name-values', authMiddleware, requireRole('admin', 'purchase', 'store_manager'), async (req, res) => {
   try {
     const field = String(req.query.field || '');
     if (!NAME_FIELDS.includes(field)) {
@@ -188,7 +188,7 @@ router.get('/name-values', authMiddleware, requireRole('admin', 'purchase'), asy
 // Merge selected spellings into one name on inward rows.
 // Category is also updated on the material master and purchase-order lines,
 // and vendor on purchase orders, so the next entry does not bring the old spelling back.
-router.post('/rename-names', authMiddleware, requireRole('admin', 'purchase'), async (req, res) => {
+router.post('/rename-names', authMiddleware, requireRole('admin', 'purchase', 'store_manager'), async (req, res) => {
   try {
     const field = String(req.body.field || '');
     if (!NAME_FIELDS.includes(field)) {

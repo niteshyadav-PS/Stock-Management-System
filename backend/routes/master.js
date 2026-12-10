@@ -245,7 +245,7 @@ router.delete('/:id', authMiddleware, requireRole('admin','purchase'), async (re
 router.get(
   '/stock-name-values',
   authMiddleware,
-  requireRole('admin', 'purchase'),
+  requireRole('admin', 'purchase', 'store_manager'),
   async (req, res) => {
     try {
       const [inGroups, outGroups] = await Promise.all([
@@ -294,7 +294,7 @@ router.get(
 router.post(
   '/rename-stock-names',
   authMiddleware,
-  requireRole('admin', 'purchase'),
+  requireRole('admin', 'purchase', 'store_manager'),
   async (req, res) => {
     try {
       const to = String(req.body.to || '').trim().replace(/\s+/g, ' ');
