@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "server.js",
   "scripts": {
+    "build": "npm ci --prefix ../frontend && npm run build --prefix ../frontend && npm ci",
     "start": "node server.js",
     "dev": "nodemon server.js",
     "backup": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/backup-mongodb.ps1"
