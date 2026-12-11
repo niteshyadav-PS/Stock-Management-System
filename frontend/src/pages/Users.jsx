@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
-import { getUsers, getJobOrderVendors, saveUser, updateUser, deleteUser, recordUserPassword, unwrapList } from '../api/api';
+import { getUsers, getJobOrderVendors, saveUser, updateUser, deleteUser, setUserPassword, unwrapList } from '../api/api';
 import { useAuth } from '../context/AuthContext';
 import { ROLE_LABELS } from '../utils/helpers';
 import Pagination from '../components/Pagination';
@@ -35,8 +35,7 @@ export default function Users() {
   const [editing,      setEditing]      = useState(null);
   const [msg,          setMsg]          = useState({ text: '', ok: true });
   const [showPassword, setShowPassword] = useState(false);
-  const [visiblePwds,  setVisiblePwds]  = useState({});
-  const [recordingPwd, setRecordingPwd] = useState({});
+  const [resettingPwd, setResettingPwd] = useState({});
   const [otherVendor, setOtherVendor] = useState(false);
   const [listFilter, setListFilter] = useState('all');
 
@@ -86,7 +85,7 @@ export default function Users() {
     setForm({
       name: u.name || '',
       username: u.username || '',
-      password: u.plainPassword || '',
+      password: '',
       role: u.role || 'viewer',
       vendorName: u.vendorName || '',
       vendorJobType,
@@ -158,26 +157,29 @@ export default function Users() {
     catch (err) { alert(err.message); }
   }
 
-  function togglePwdVisibility(username) {
-    setVisiblePwds(prev => ({ ...prev, [username]: !prev[username] }));
+  function startReset(username) {
+    setResettingPwd((prev) => ({ ...prev, [username]: '' }));
   }
 
-  function startRecording(username) {
-    setRecordingPwd(prev => ({ ...prev, [username]: '' }));
+  function cancelReset(username) {
+    setResettingPwd((prev) => {
+      const next = { ...prev };
+      delete next[username];
+      return next;
+    });
   }
 
-  function cancelRecording(username) {
-    setRecordingPwd(prev => { const n = { ...prev }; delete n[username]; return n; });
-  }
-
-  async function saveRecorded(username) {
-    const pwd = recordingPwd[username];
+  async function saveReset(username) {
+    const pwd = resettingPwd[username];
     if (!pwd?.trim()) return;
     try {
-      await recordUserPassword(username, pwd.trim());
-      cancelRecording(username);
-      load();
-    } catch (err) { alert(err.message); }
+      await setUserPassword(username, pwd.trim());
+      cancelReset(username);
+      setMsg({ text: `Password updated for ${username}.`, ok: true });
+      setTimeout(() => setMsg({ text: '', ok: true }), 4000);
+    } catch (err) {
+      alert(err.message);
+    }
   }
 
   const roleStyle = (role) => ROLE_COLORS[role] || ROLE_COLORS.viewer;
@@ -459,10 +461,11 @@ export default function Users() {
             </thead>
             <tbody>
               {pageItems.map(u => {
-                const rs         = roleStyle(u.role);
-                const plain      = u.plainPassword;
-                const isVisible  = !!visiblePwds[u.username];
-                const isRecording = recordingPwd.hasOwnProperty(u.username);
+                const rs = roleStyle(u.role);
+                const isResetting = Object.prototype.hasOwnProperty.call(
+                  resettingPwd,
+                  u.username,
+                );
 
                 return (
                   <tr key={u.username}>
@@ -480,54 +483,61 @@ export default function Users() {
                       )}
                     </td>
                     <td className="users-pw-col">
-                      {plain ? (
-                        <div className="users-pw-row">
-                          <span
-                            className="users-pw-text"
-                            style={{ letterSpacing: isVisible ? 0 : 2 }}
-                            title={isVisible ? plain : undefined}
-                          >
-                            {isVisible ? plain : '••••••••'}
-                          </span>
-                          <button
-                            type="button"
-                            className="users-eye-btn"
-                            onClick={() => togglePwdVisibility(u.username)}
-                            aria-label={isVisible ? 'Hide password' : 'Show password'}
-                          >
-                            {isVisible ? <FaEyeSlash size={14} /> : <FaEye size={14} />}
-                          </button>
-                        </div>
-                      ) : isRecording ? (
+                      {isResetting ? (
                         <div className="users-pw-row">
                           <input
                             autoFocus
-                            type="text"
-                            value={recordingPwd[u.username]}
-                            onChange={e => setRecordingPwd(prev => ({ ...prev, [u.username]: e.target.value }))}
-                            onKeyDown={e => {
-                              if (e.key === 'Enter') saveRecorded(u.username);
-                              if (e.key === 'Escape') cancelRecording(u.username);
+                            type="password"
+                            value={resettingPwd[u.username]}
+                            onChange={(e) =>
+                              setResettingPwd((prev) => ({
+                                ...prev,
+                                [u.username]: e.target.value,
+                              }))
+                            }
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter') saveReset(u.username);
+                              if (e.key === 'Escape') cancelReset(u.username);
                             }}
-                            placeholder="Enter password"
-                            style={{ width: 120, padding: '3px 7px', fontSize: 12, border: '1.5px solid var(--teal)', borderRadius: 6, fontFamily: 'var(--mono)' }}
+                            placeholder="New password"
+                            style={{
+                              width: 130,
+                              padding: '3px 7px',
+                              fontSize: 12,
+                              border: '1.5px solid var(--teal)',
+                              borderRadius: 6,
+                              fontFamily: 'var(--mono)',
+                            }}
                           />
-                          <button type="button" className="btn btn-in btn-sm" onClick={() => saveRecorded(u.username)}>Save</button>
-                          <button type="button" className="btn-del btn-sm" onClick={() => cancelRecording(u.username)}>✕</button>
+                          <button
+                            type="button"
+                            className="btn btn-in btn-sm"
+                            onClick={() => saveReset(u.username)}
+                          >
+                            Save
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-del btn-sm"
+                            onClick={() => cancelReset(u.username)}
+                          >
+                            ✕
+                          </button>
                         </div>
                       ) : (
                         <button
                           type="button"
                           className="users-pw-set"
-                          onClick={() => startRecording(u.username)}
+                          onClick={() => startReset(u.username)}
+                          title="Set a new password (not stored in plain text)"
                         >
-                          + set password
+                          Reset password
                         </button>
                       )}
                     </td>
                     <td className="users-act-col">
                       <div className="users-act-row">
-                        <button className="btn btn-ghost btn-sm" type="button" onClick={() => startEdit(u)} title="Edit profile and password">Edit</button>
+                        <button className="btn btn-ghost btn-sm" type="button" onClick={() => startEdit(u)} title="Edit profile">Edit</button>
                         {u.username !== currentUser?.username && (
                           <button className="btn-del btn-sm" onClick={() => handleDelete(u.username)} title="Delete user">🗑</button>
                         )}

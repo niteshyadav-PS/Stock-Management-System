@@ -199,8 +199,9 @@ export const getUsers = (params) => client.get(withQuery("/users", params || {})
 export const saveUser = (data) => client.post("/users", data);
 export const updateUser = (username, data) => client.patch(`/users/${encodeURIComponent(username)}`, data);
 export const deleteUser = (username) => client.delete(`/users/${username}`);
-export const recordUserPassword = (username, plainPassword) =>
-  client.patch(`/users/${username}/password`, { plainPassword });
+/** Admin sets a new hashed password (plaintext is never stored or returned). */
+export const setUserPassword = (username, password) =>
+  client.patch(`/users/${username}/password`, { password });
 
 // ── Purchase requests ────────────────────────────────────────────────────────
 export const getPurchaseRequests = (params) =>

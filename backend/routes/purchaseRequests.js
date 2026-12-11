@@ -46,15 +46,16 @@ function sanitizeItems(items) {
   return clean.length ? clean : null;
 }
 
-// Roles that can see ALL requests (not just their own)
-const VIEWER_ROLES = ['admin', 'purchase', 'store_manager', 'store', 'viewer'];
+// Roles that can see ALL requests (not just their own).
+// Role "viewer" is intentionally excluded — they only see PRs they raised.
+const ALL_PR_VIEW_ROLES = ['admin', 'purchase', 'store_manager', 'store'];
 
 // GET /api/purchase-requests
 // Admin / purchase / store_manager / store see all requests. viewer sees only their own.
 // Optional ?page=&limit= → { items, total, page, limit }; otherwise full array.
 router.get('/', authMiddleware, async (req, res) => {
   try {
-    const canViewAll = VIEWER_ROLES.includes(req.user.role);
+    const canViewAll = ALL_PR_VIEW_ROLES.includes(req.user.role);
     const filter = canViewAll ? {} : { requestedByUsername: req.user.username };
     const pagination = parsePagination(req.query);
     const result = await paginateQuery(PurchaseRequest, filter, {

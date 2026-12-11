@@ -6,6 +6,7 @@ const {
   getCachedStockSummary,
   invalidateStockSummaryCache,
 } = require('../utils/stockSummaryCache');
+const { canSeePrice, stripStockSummaryPrices } = require('../utils/roles');
 
 const nameKey = {
   $toLower: { $trim: { input: { $ifNull: ['$name', ''] } } },
@@ -130,7 +131,10 @@ async function buildStockSummary() {
 // Cached ~60s; cleared when inward/outward/price writes invalidate.
 router.get('/summary', authMiddleware, async (req, res) => {
   try {
-    res.json(await getCachedStockSummary(buildStockSummary));
+    const summary = await getCachedStockSummary(buildStockSummary);
+    res.json(
+      canSeePrice(req.user.role) ? summary : stripStockSummaryPrices(summary),
+    );
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

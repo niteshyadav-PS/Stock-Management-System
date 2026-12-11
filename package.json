@@ -1,0 +1,17 @@
+{
+  "name": "stock-management-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Single-origin Stockyard: Express serves /api and the Vite SPA",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "install:all": "npm ci --prefix frontend && npm ci --prefix backend",
+    "build": "npm run build --prefix frontend",
+    "start": "npm start --prefix backend",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "deploy:build": "npm ci --prefix frontend && npm run build --prefix frontend && npm ci --prefix backend"
+  }
+}

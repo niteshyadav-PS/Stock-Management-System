@@ -4,9 +4,17 @@ const PurchaseRequest = require('../models/PurchaseRequest');
 const Inward          = require('../models/Inward');
 const { Counter, nextSeq } = require('../models/Counter');
 const { authMiddleware, requireRole } = require('../middleware/auth');
+const { canSeePrice, stripPoPrices } = require('../utils/roles');
 const { parsePagination, paginateQuery } = require('../utils/paginate');
 
 const ALLOWED_ROLES = ['admin', 'purchase'];
+/** Store team needs read access for dashboard / inward / PO matching. */
+const PO_READ_ROLES = ['admin', 'purchase', 'store', 'store_manager'];
+const PO_MATCHING_ROLES = ['admin', 'purchase', 'store', 'store_manager'];
+
+function sendPo(res, req, payload) {
+  res.json(canSeePrice(req.user.role) ? payload : stripPoPrices(payload));
+}
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 
@@ -252,7 +260,7 @@ function diffPOChanges(oldPo, newFields, newItems) {
 }
 // ── Routes ────────────────────────────────────────────────────────────────────
 
-router.get('/next-number', authMiddleware, async (req, res) => {
+router.get('/next-number', authMiddleware, requireRole(...ALLOWED_ROLES), async (req, res) => {
   try {
     const counter    = await Counter.findOne({ _id: 'purchaseOrder' });
     const nextSeqNum = (counter?.seq ?? 0) + 1;
@@ -310,13 +318,13 @@ router.post('/heal-pending', authMiddleware, requireRole(...ALLOWED_ROLES), asyn
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.get('/by-number/:poNumber', authMiddleware, async (req, res) => {
+router.get('/by-number/:poNumber', authMiddleware, requireRole(...PO_READ_ROLES), async (req, res) => {
   try {
     const pos = await PurchaseOrder.find({ poNumber: req.params.poNumber })
       .sort({ createdAt: 1 })
       .lean();
     if (!pos.length) return res.status(404).json({ error: 'PO not found.' });
-    if (pos.length === 1) return res.json(pos[0]);
+    if (pos.length === 1) return sendPo(res, req, pos[0]);
 
     // Duplicate numbers: prefer the oldest PO that still has pending qty.
     const inwarded = await inwardedQtyMapForPos(pos);
@@ -326,11 +334,11 @@ router.get('/by-number/:poNumber', authMiddleware, async (req, res) => {
         return received < it.orderedQty - 0.00001;
       }),
     );
-    res.json(pending[0] || pos[pos.length - 1]);
+    sendPo(res, req, pending[0] || pos[pos.length - 1]);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.get('/po-matching', authMiddleware, async (req, res) => {
+router.get('/po-matching', authMiddleware, requireRole(...PO_MATCHING_ROLES), async (req, res) => {
   try {
     const allPos   = await PurchaseOrder.find().sort({ createdAt: -1 }).lean();
     const inwarded = await inwardedQtyMapForPos(allPos);
@@ -359,11 +367,11 @@ router.get('/po-matching', authMiddleware, async (req, res) => {
               : 'Pending Inward Entry',
       };
     });
-    res.json(result);
+    sendPo(res, req, result);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.get('/pending-inward', authMiddleware, async (req, res) => {
+router.get('/pending-inward', authMiddleware, requireRole(...PO_READ_ROLES), async (req, res) => {
   try {
     const allPos   = await PurchaseOrder.find().sort({ createdAt: -1 }).lean();
     const inwarded = await inwardedQtyMapForPos(allPos);
@@ -378,11 +386,11 @@ router.get('/pending-inward', authMiddleware, async (req, res) => {
       })
       .filter(po => po.remainingItems > 0);
 
-    res.json(result);
+    sendPo(res, req, result);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.get('/', authMiddleware, async (req, res) => {
+router.get('/', authMiddleware, requireRole(...PO_READ_ROLES), async (req, res) => {
   try {
     const filter = req.query.prId ? { prId: req.query.prId } : {};
     const pagination = parsePagination(req.query);
@@ -390,18 +398,18 @@ router.get('/', authMiddleware, async (req, res) => {
       sort: { createdAt: -1 },
       pagination,
     });
-    res.json(result);
+    sendPo(res, req, result);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
 // GET /api/purchase-orders/:id — full PO by Mongo id (used by Inward dropdown)
-router.get('/:id', authMiddleware, async (req, res) => {
+router.get('/:id', authMiddleware, requireRole(...PO_READ_ROLES), async (req, res) => {
   try {
     if (!/^[a-fA-F0-9]{24}$/.test(String(req.params.id || '')))
       return res.status(400).json({ error: 'Invalid purchase order id.' });
     const po = await PurchaseOrder.findById(req.params.id).lean();
     if (!po) return res.status(404).json({ error: 'PO not found.' });
-    res.json(po);
+    sendPo(res, req, po);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 

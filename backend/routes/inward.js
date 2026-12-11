@@ -4,6 +4,7 @@ const Material        = require('../models/Material');
 const PurchaseOrder   = require('../models/PurchaseOrder');
 const PurchaseRequest = require('../models/PurchaseRequest');
 const { authMiddleware, requireRole } = require('../middleware/auth');
+const { canSeePrice, stripInwardPrices } = require('../utils/roles');
 const { parsePagination, paginateQuery } = require('../utils/paginate');
 const { dateRangeFilter } = require('../utils/dateRange');
 const { invalidateStockSummaryCache } = require('../utils/stockSummaryCache');
@@ -141,13 +142,20 @@ async function checkAndReceivePR(poNumbers, byName, byUsername) {
 // GET /api/inward
 // Optional ?page=&limit= → { items, total, page, limit }; otherwise full array.
 // Optional ?from=&to= (YYYY-MM-DD) filters the entry `date` field.
-router.get('/', authMiddleware, async (req, res) => {
+router.get(
+  '/',
+  authMiddleware,
+  requireRole('admin', 'purchase', 'store', 'store_manager', 'accounts', 'viewer'),
+  async (req, res) => {
   try {
     const pagination = parsePagination(req.query);
     const filter = {
       ...dateRangeFilter(req.query, 'date'),
     };
     if (String(req.query.unpriced || '') === '1') {
+      if (!canSeePrice(req.user.role)) {
+        return res.status(403).json({ error: 'Not allowed to list unpriced entries.' });
+      }
       filter.$or = [
         { price: { $exists: false } },
         { price: null },
@@ -158,7 +166,7 @@ router.get('/', authMiddleware, async (req, res) => {
       sort: { createdAt: -1 },
       pagination,
     });
-    res.json(result);
+    res.json(canSeePrice(req.user.role) ? result : stripInwardPrices(result));
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
