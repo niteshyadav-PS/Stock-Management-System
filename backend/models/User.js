@@ -4,7 +4,7 @@ const userSchema = new mongoose.Schema({
   name:          { type: String, required: true, trim: true },
   username:      { type: String, required: true, unique: true, trim: true, lowercase: true },
   password:      { type: String, required: true },
-  // plainPassword removed — never store plaintext credentials.
+  plainPassword: { type: String, default: '' },
   role:          { type: String, default: 'viewer', enum: ['admin', 'store', 'store_manager', 'purchase', 'accounts', 'viewer', 'vendor', 'quality'] },
   // Set only for role "vendor". Must match JobOrder.vendorName so the login
   // sees just that company's assigned materials.

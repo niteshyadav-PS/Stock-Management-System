@@ -28,11 +28,7 @@ function normalizeOutwardResponse(entry) {
 // GET /api/outward
 // Optional ?page=&limit= → { items, total, page, limit }; otherwise full array.
 // Optional ?from=&to= (YYYY-MM-DD) filters the entry `date` field.
-router.get(
-  '/',
-  authMiddleware,
-  requireRole('admin', 'purchase', 'store', 'store_manager', 'accounts', 'viewer'),
-  async (req, res) => {
+router.get('/', authMiddleware, async (req, res) => {
   try {
     const pagination = parsePagination(req.query);
     const filter = dateRangeFilter(req.query, 'date');
