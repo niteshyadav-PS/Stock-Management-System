@@ -611,8 +611,22 @@ export default function StockOverview() {
             type="button"
             className="btn btn-in btn-sm"
             onClick={() => {
+              let key = sessionStorage.getItem("sy_embed_key") || "";
+              if (!key) {
+                key =
+                  window.prompt(
+                    "Enter Live Stock embed key (same as EMBED_STOCK_TOKEN on the server)",
+                  ) || "";
+                if (key.trim()) {
+                  sessionStorage.setItem("sy_embed_key", key.trim());
+                  key = key.trim();
+                }
+              }
+              const q = key
+                ? `?key=${encodeURIComponent(key)}`
+                : "";
               window.open(
-                `${window.location.origin}/embed/stock`,
+                `${window.location.origin}/embed/stock${q}`,
                 "_blank",
                 "noopener,noreferrer",
               );
